@@ -162,12 +162,12 @@ function serie(k,dove){
  const l=(w-x0)/D.length;zone(s,D.length,i=>x(D[i][0])-l/2,l,h,i=>`${D[i][0]}\n${f1(D[i][2],n)} ${u}\ntra ${f1(D[i][1],n)} e ${f1(D[i][3],n)}\n${quota(D[i][0],k)>.98?"misurato":quota(D[i][0],k)>.01?"misurato per il "+f1(100*quota(D[i][0],k),0)+"% dei giorni":"stimato"}`);
 }
 function trentenni(){
- const T=C.trentenni,c=(r,k,n,u="")=>[f1(r[k][1],n)+u,`${f1(r[k][0],n)} a ${f1(r[k][2],n)}`];
- tabella($("tt"),["Periodo","Media °C","Rispetto al 1961-90","Minime °C","Massime °C","Giorni ≥ 30 °C","Notti tropicali","Giorni di gelo","Pioggia mm"],T.map(r=>[r.periodo,c(r,"media",1),r.periodo==="1961-1990"?["–","riferimento"]:[seg(r.d_media[1])+" °C",`${seg(r.d_media[0])} a ${seg(r.d_media[2])}`],c(r,"tmin",1),c(r,"tmax",1),c(r,"g30",0),c(r,"notti20",0),c(r,"gelo",0),c(r,"pioggia",0)]));
+ const T=C.trentenni,c=(r,k,n,u="")=>[f1(r[k][1],n)+u,`tra ${f1(r[k][0],n)} e ${f1(r[k][2],n)}`];
+ tabella($("tt"),["Periodo","Media °C","Rispetto al 1961-90","Minime °C","Massime °C","Giorni ≥ 30 °C","Notti tropicali","Giorni di gelo","Pioggia mm"],T.map(r=>[r.periodo,c(r,"media",1),r.periodo==="1961-1990"?["–","riferimento"]:[seg(r.d_media[1])+" °C",`tra ${seg(r.d_media[0])} e ${seg(r.d_media[2])}`],c(r,"tmin",1),c(r,"tmax",1),c(r,"g30",0),c(r,"notti20",0),c(r,"gelo",0),c(r,"pioggia",0)]));
 }
 function mensile(){
  const a=C.trentenni.find(r=>r.periodo===$("ta").value),b=C.trentenni.find(r=>r.periodo===$("tb").value);
- $("ln").textContent=`Linea piena: ${b.periodo}. Linea tratteggiata: ${a.periodo}. Le fasce sono il margine di errore.`;$("lp").textContent=`Barre piene: ${b.periodo} (${f1(b.pioggia[1],0)} mm l'anno). Barre chiare: ${a.periodo} (${f1(a.pioggia[1],0)} mm).`;
+ $("ln").textContent=`Linea piena: ${b.periodo}. Linea tratteggiata: ${a.periodo}. La fascia chiara, quando si vede, è il margine di errore.`;$("lp").textContent=`Barre piene: ${b.periodo} (${f1(b.pioggia[1],0)} mm l'anno). Barre chiare: ${a.periodo} (${f1(a.pioggia[1],0)} mm).`;
  {const[s,w,h]=svg("s1"),x0=34,x=i=>x0+(i+.5)*(w-x0)/12,y=v=>10+(34-v)/36*(h-40);assi(s,x0,w,y,[0,10,20,30]);
  for(const[k,c]of[["m_tmax","hot"],["m_tmin","cold"]]){const I=b[k+"_ic"];s.append(el("path",{d:linea([...I.map((q,i)=>[x(i),y(q[1])]),...I.map((q,i)=>[x(i),y(q[0])]).reverse()])+"Z",fill:`var(--${c})`,opacity:.22}),el("path",{d:linea(a[k].map((v,i)=>[x(i),y(v)])),fill:"none",stroke:`var(--${c})`,"stroke-width":2,"stroke-dasharray":"5 4"}),el("path",{d:linea(b[k].map((v,i)=>[x(i),y(v)])),fill:"none",stroke:`var(--${c})`,"stroke-width":2.5}))}
  MB.forEach((m,i)=>s.append(el("text",{x:x(i),y:h-8,"text-anchor":"middle"},w<420?m[0].toUpperCase():m)));
@@ -178,12 +178,12 @@ function mensile(){
 }
 // record del mese: classifiche dalla serie giornaliera e dai mesi completi
 let meseR=new Date().getMonth();
-const cg=(v,s,m)=>m?"misurata":`${f1(v-Z*s)} a ${f1(v+Z*s)}`,dg=d=>{const[a,m,g]=d.split("-");return `${+g} ${MB[m-1]} ${a}`};
+const cg=(v,s,m)=>m?"misurata":`tra ${f1(v-Z*s)} e ${f1(v+Z*s)}`,dg=d=>{const[a,m,g]=d.split("-");return `${+g} ${MB[m-1]} ${a}`};
 function perMese(){const M=new Map();for(const r of G){const k=r.d.slice(0,7),q=M.get(k)||{k,y:r.y,mm:+k.slice(5)-1,n:0,m:0,p:0};q.n++;q.m+=r.m;q.p+=r.p;M.set(k,q)}return[...M.values()].map(q=>({...q,m:q.m/q.n,intero:q.n>=new Date(Date.UTC(q.y,q.mm+1,0)).getUTCDate()-(q.k==="1940-01"?1:0)}))}
 function mesi(){
  const j=meseR,L=G.filter(r=>+r.d.slice(5,7)-1===j),P=perMese().filter(q=>q.mm===j),I=P.filter(q=>q.intero),pr=(l,f,n=3)=>[...l].sort(f).slice(0,n);
  $("rm").textContent=MESI[j];[...$("rb").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===j));
- const T=(k,s)=>pr(L,(a,b)=>s*(b[k]-a[k])).map(r=>[`${f1(r[k])} °C`,`${dg(r.d)}, ${cg(r[k],r["s"+k],mis(r))}`]),PI=pr(L.filter(r=>r.y>=1961),(a,b)=>b.p-a.p).map(r=>[`${f1(r.p)} mm`,`${dg(r.d)}${r.ph-r.pl<.15?", misurata":`, ${f1(r.pl)} a ${f1(r.ph)}`}`]);
+ const T=(k,s)=>pr(L,(a,b)=>s*(b[k]-a[k])).map(r=>[`${f1(r[k])} °C`,`${dg(r.d)}, ${cg(r[k],r["s"+k],mis(r))}`]),PI=pr(L.filter(r=>r.y>=1961),(a,b)=>b.p-a.p).map(r=>[`${f1(r.p)} mm`,`${dg(r.d)}${r.ph-r.pl<.15?", misurata":`, tra ${f1(r.pl)} e ${f1(r.ph)}`}`]);
  const Q=(k,s,u,n)=>pr(I,(a,b)=>s*(b[k]-a[k])).map(q=>[`${f1(q[k],n)} ${u}`,String(q.y)]);
  tabella($("rt"),[MESI[j].replace(/^./,c=>c.toUpperCase()),"Primo","Secondo","Terzo"],[["Massima più alta",...T("x",1)],["Massima più bassa",...T("x",-1)],["Minima più bassa",...T("n",-1)],["Minima più alta",...T("n",1)],["Giorno più piovoso",...PI],["Mese più caldo",...Q("m",1,"°C",1)],["Mese più freddo",...Q("m",-1,"°C",1)],["Mese più piovoso",...Q("p",1,"mm",0)],["Mese più secco",...Q("p",-1,"mm",0)]]);
  const R=P.at(-1),N=I.filter(q=>q.y>=1991&&q.y<=2020),me=k=>N.reduce((a,q)=>a+q[k],0)/N.length,B=L.filter(r=>r.y===R.y),nn=B.reduce((a,r)=>a+r.norma,0)/B.length,po=[...I].sort((a,b)=>b.m-a.m).findIndex(q=>q.y===R.y)+1;
@@ -353,13 +353,13 @@ setInterval(()=>{if(pagina==="oggi"&&esplora==null&&passato==null)mostraOra()},6
 const PE=null;
 function confronto(){}
 function estremi(){
- for(const[id,v,d]of[["rx","tmax","ritorno"],["rn","tmin","ritorno"],["ox","tmax","ritorno_opposti"],["on","tmin","ritorno_opposti"]]){const R=C[d][v],q=(c,n)=>{const r=R.find(t=>t.clima===c&&t.anni_ritorno===n);return[f1(r.livello)+" °C",`${f1(r.basso)} a ${f1(r.alto)}`]};tabella($(id),["Una volta ogni","Clima 1961-1990","Clima degli ultimi 10 anni"],[2,10,50,100].map(n=>[n+" anni",q("1961-1990",n),q("ultimi 10 anni",n)]))}
- const F=(id,k,s,u,lo,hi)=>{tabella($(id),["Giorno","Stima",k==="p"?"8 volte su 10":"9 volte su 10"],[...G].sort((a,b)=>s*(b[k]-a[k])).slice(0,8).map(r=>[giornoIt(r.d),f1(r[k])+" "+u,(k==="p"?hi(r)-lo(r)<.15:mis(r))?"misurata":`${f1(lo(r))} a ${f1(hi(r))}`]))};
+ for(const[id,v,d]of[["rx","tmax","ritorno"],["rn","tmin","ritorno"],["ox","tmax","ritorno_opposti"],["on","tmin","ritorno_opposti"]]){const R=C[d][v],q=(c,n)=>{const r=R.find(t=>t.clima===c&&t.anni_ritorno===n);return[f1(r.livello)+" °C",`tra ${f1(r.basso)} e ${f1(r.alto)}`]};tabella($(id),["Una volta ogni","Clima 1961-1990","Clima degli ultimi 10 anni"],[2,10,50,100].map(n=>[n+" anni",q("1961-1990",n),q("ultimi 10 anni",n)]))}
+ const F=(id,k,s,u,lo,hi)=>{tabella($(id),["Giorno","Stima",k==="p"?"8 volte su 10":"9 volte su 10"],[...G].sort((a,b)=>s*(b[k]-a[k])).slice(0,8).map(r=>[giornoIt(r.d),f1(r[k])+" "+u,(k==="p"?hi(r)-lo(r)<.15:mis(r))?"misurata":`tra ${f1(lo(r))} e ${f1(hi(r))}`]))};
  F("px","x",1,"°C",r=>r.x-Z*r.sx,r=>r.x+Z*r.sx);F("pn","n",-1,"°C",r=>r.n-Z*r.sn,r=>r.n+Z*r.sn);F("qx","x",-1,"°C",r=>r.x-Z*r.sx,r=>r.x+Z*r.sx);F("qn","n",1,"°C",r=>r.n-Z*r.sn,r=>r.n+Z*r.sn);F("pp","p",1,"mm",r=>r.pl,r=>r.ph);
 }
 function freddo(){
  const F=C.freddo,N={rimini:"Rimini città",cesena:"Cesena",cesenatico:"Cesenatico",forli:"Forlì città",novafeltria:"Novafeltria",rimini_ap:"Aeroporto di Rimini",cervia_ap:"Aeroporto di Cervia",forli_ap:"Aeroporto di Forlì"},R=F.giorni.map(d=>G[idx.get(d)]);
- tabella($("tf"),["Minime, °C",...F.giorni.map(d=>+d.slice(8)+" gen")],[["Stima, centro",...R.map(r=>[f1(r.n),`${f1(r.n-Z*r.sn)} a ${f1(r.n+Z*r.sn)}`])],...Object.keys(N).map(k=>[N[k],...F.stazioni[k].map(v=>f1(v))])]);
+ tabella($("tf"),["Minime, °C",...F.giorni.map(d=>+d.slice(8)+" gen")],[["Stima, centro",...R.map(r=>[f1(r.n),`tra ${f1(r.n-Z*r.sn)} e ${f1(r.n+Z*r.sn)}`])],...Object.keys(N).map(k=>[N[k],...F.stazioni[k].map(v=>f1(v))])]);
  const r=R[F.giorni.indexOf("1985-01-12")];$("gx").textContent=`All'aeroporto di Rimini si arrivò a −17 °C, a quello di Forlì a −19. Nelle altre stazioni vicine, in quelle notti, le minime furono fra −9 e −16. In centro, nella notte del 12 gennaio, stimiamo ${f1(r.n)} °C. Gli aeroporti sono in aperta pianura, dove con neve e cielo sereno l'aria gelida ristagna. Nelle campagne intorno a Santarcangelo può aver fatto quasi altrettanto freddo, ma non ci sono misure pubbliche.`}
 // pagine: una alla volta, scelte dal # dell'indirizzo; una data apre l'archivio
 const PAGINE={oggi:()=>{if(C)casa()},archivio:()=>{mappa();giorno(sel,false)},climi:()=>{trentenni();mensile();confronto()},tendenze:annuale,record:()=>{mesi();estremi();serie("opp_tmax","sb");serie("opp_tmin","sc");freddo()},pioggia:acqua,contatti:()=>{}};let pagina="oggi";

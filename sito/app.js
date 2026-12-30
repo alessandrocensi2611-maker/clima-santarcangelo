@@ -361,10 +361,14 @@ function freddo(){
  const F=C.freddo,N={rimini:"Rimini città",cesena:"Cesena",cesenatico:"Cesenatico",forli:"Forlì città",novafeltria:"Novafeltria",rimini_ap:"Aeroporto di Rimini",cervia_ap:"Aeroporto di Cervia",forli_ap:"Aeroporto di Forlì"},R=F.giorni.map(d=>G[idx.get(d)]);
  tabella($("tf"),["Minime, °C",...F.giorni.map(d=>+d.slice(8)+" gen")],[["Stima, centro",...R.map(r=>[f1(r.n),`tra ${f1(r.n-Z*r.sn)} e ${f1(r.n+Z*r.sn)}`])],...Object.keys(N).map(k=>[N[k],...F.stazioni[k].map(v=>f1(v))])]);
  const r=R[F.giorni.indexOf("1985-01-12")];$("gx").textContent=`All'aeroporto di Rimini si arrivò a −17 °C, a quello di Forlì a −19. Nelle altre stazioni vicine, in quelle notti, le minime furono fra −9 e −16. In centro, nella notte del 12 gennaio, stimiamo ${f1(r.n)} °C. Gli aeroporti sono in aperta pianura, dove con neve e cielo sereno l'aria gelida ristagna. Nelle campagne intorno a Santarcangelo può aver fatto quasi altrettanto freddo, ma non ci sono misure pubbliche.`}
+// record: un gruppo alla volta, scelto con le icone
+let gruppo="mesi";
+function quali(k){gruppo=k;document.querySelectorAll('main[data-v="record"] [data-r]').forEach(e=>e.tagName==="BUTTON"?e.setAttribute("aria-pressed",e.dataset.r===k):e.hidden=e.dataset.r!==k);tip();({mesi,anno(){estremi();freddo()},opposti(){estremi();serie("opp_tmax","sb");serie("opp_tmin","sc")}})[k]()}
+$("ri").onclick=e=>{const b=e.target.closest("button");if(b&&pronta())quali(b.dataset.r)};
 // pagine: una alla volta, scelte dal # dell'indirizzo; una data apre l'archivio
-const PAGINE={oggi:()=>{if(C)casa()},archivio:()=>{mappa();giorno(sel,false)},climi:()=>{trentenni();mensile();confronto()},tendenze:annuale,record:()=>{mesi();estremi();serie("opp_tmax","sb");serie("opp_tmin","sc");freddo()},pioggia:acqua,contatti:()=>{}};let pagina="oggi";
+const PAGINE={oggi:()=>{if(C)casa()},archivio:()=>{mappa();giorno(sel,false)},climi:()=>{trentenni();mensile();confronto()},tendenze:annuale,record:()=>quali(gruppo),pioggia:acqua,contatti:()=>{}};let pagina="oggi";
 const pronta=()=>G.length>0;
-function tutto(){if(pagina==="oggi"||pronta())PAGINE[pagina]()}
+function tutto(){if(pronta())$("fi").textContent=giornoIt(G.at(-1).d);if(pagina==="oggi"||pronta())PAGINE[pagina]()}
 function vai(su=true){
  const h=location.hash.slice(1),d=/^\d{4}-\d\d-\d\d$/.test(h);pagina=d?"archivio":PAGINE[h]?h:"oggi";if(d&&idx.has(h))sel=h;
  document.querySelectorAll("main").forEach(m=>m.hidden=m.dataset.v!==pagina);document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+pagina?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));

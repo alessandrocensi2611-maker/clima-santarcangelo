@@ -117,8 +117,33 @@ def completa(D):
     return fuori
 
 
+SOLO = ["t_verg", *SCOSTA]
+ATTORNO = ["u_verg", "u_carp", "u_mula", "u_ricc", "v_mula", "v_rurb", "v_mart", "r_mula"]
+
+
+def punta(z, L):
+    """Minima (z = "n") o massima ("x") di L = [(secondi, stima, letture)], e i numeri che dicono quanto la stima sbaglia in quel punto:
+    gli estremi delle stazioni, e scarti, umidita', vento e sole quando la stima e' a meno di un grado dall'estremo."""
+    f = min if z == "n" else max
+    p = f(c for _, c, _ in L)
+    V = [q for q in L if abs(q[1] - p) < 1]
+    media = lambda v: sum(v) / len(v) if (v := [x for x in v if x is not None]) else None
+    e = [[r[k] for *_, r in L if r.get(k) is not None] for k in SOLO]
+    a = 2 * math.pi * sole(V[0][0])[2] / 365.25
+    return p, [*(f(v) - p if v else None for v in e), *(media([r[k] - c if r.get(k) is not None else None for _, c, r in V]) for k in SOLO),
+               *(media([r.get(k) for *_, r in V]) for k in ATTORNO), media([sole(t)[0] for t, *_ in V]), media([r.get("t_verg") for *_, r in V]),
+               math.cos(a), math.sin(a), math.cos(2 * a), math.sin(2 * a)]
+
+
+def ritocco(z, L, M):
+    """(estremo stimato, correzione da sommare). Un numero che manca vale quanto la sua media."""
+    p, x = punta(z, L)
+    e = M["giorno"][z]
+    return p, e["zero"] + sum(w * (v - m) for w, v, m in zip(e["pesi"], x, e["medie"]) if v is not None)
+
+
 def righe(D, M):
-    """Le stime di ogni quarto d'ora, con umidita', vento, pioggia e sole: [(secondi, centro, periferia, {...})]."""
+    """Le stime di ogni quarto d'ora, con umidita', vento, pioggia, sole e letture: [(secondi, centro, periferia, {...})]."""
     fuori, D = [], completa(D)
     for t in sorted(D):
         r, q = D[t], stima(t, D[t], M)
@@ -129,7 +154,7 @@ def righe(D, M):
         k = [r[n] / (1130 * s * math.exp(-.057 / s)) for n in ("r_mula", "r_rurb", "r_mart") if s > .13 and r.get(n) is not None]  # rispetto al sole a cielo sereno
         fuori.append((t, *q, {"acqua": r["u_verg"] / 100 * vapore(r["t_verg"]) if "u_verg" in r and "t_verg" in r else None,
                               "vento": sum(v) / len(v) if v else None, "mm": next((r[n] * 4 for n in ("p_sant", "p_verg") if r.get(n) is not None), None),
-                              "sereno": sorted(k)[len(k) // 2] if k else None}))
+                              "sereno": sorted(k)[len(k) // 2] if k else None, "r": r}))
     return fuori
 
 
@@ -168,24 +193,33 @@ def letture(copia):
     return D
 
 
-def giornata(g, L, M):
-    """Minima, massima, media e ore solari stimate del giorno g; None se mancano piu' di due ore di letture."""
+def giornata(g, L, M, ritocchi=None):
+    """Minima, massima, media e ore solari stimate del giorno g; None se mancano piu' di due ore di letture. ritocchi: correzioni gia' fatte."""
     from zoneinfo import ZoneInfo
     R, solare = ZoneInfo("Europe/Rome"), timezone(timedelta(hours=1))
-    x = [(t, c) for t, c, *_ in L if datetime.fromtimestamp(t, R).date() == g]
+    x = [(q[0], q[1], q[3]["r"]) for q in L if datetime.fromtimestamp(q[0], R).date() == g]
     if len(x) < 88:
         return None
+    n, m = (sum(q) for q in ritocchi or (ritocco("n", x, M), ritocco("x", x, M)))
     ore = {}
     for t, c, *_ in L:
         q = datetime.fromtimestamp(t, solare)
         if q.date() == g:
-            ore.setdefault(q.hour, []).append(c)
+            ore.setdefault(q.hour, []).append(min(max(c, n), m))
     e = M["giorno"]
-    o = {"n": round(min(c for _, c in x) - e["n"][0], 1), "x": round(max(c for _, c in x) - e["x"][0], 1), "m": round(sum(c for _, c in x) / len(x), 1),
-         "sn": e["n"][1], "sx": e["x"][1], "o": "", "f": "a"}
+    o = {"n": round(n, 1), "x": round(m, 1), "m": round(sum(c for _, c, _ in x) / len(x), 1),
+         "sn": e["n"]["sd"], "sx": e["x"]["sd"], "o": "", "f": "a"}
     if len(ore) == 24 and all(len(v) >= 3 for v in ore.values()):
         o["ore"] = [round(sum(ore[h]) / len(ore[h]), 1) for h in range(24)]
     return o
+
+
+def finora(L, M):
+    """Minima e massima della giornata in corso, L = [(secondi, stima, letture)]. Un estremo si corregge solo quando e' passato,
+    cioe' se dopo la temperatura si e' mossa di almeno un grado."""
+    c = [q[1] for q in L]
+    (n, dn), (x, dx) = ritocco("n", L, M), ritocco("x", L, M)
+    return min(n + dn * (max(c[c.index(n):]) >= n + 1), c[-1]), max(x + dx * (min(c[c.index(x):]) <= x - 1), c[-1])
 
 
 def main(uscita):
@@ -203,13 +237,14 @@ def main(uscita):
     x = L[-1][3]
     oggi = [q for q in L if datetime.fromtimestamp(q[0], R).date() == datetime.fromtimestamp(t, R).date()]
     notte = "notte" if sole(t)[0] < 0 else "giorno"
+    minima, massima = finora([(q[0], q[1], q[3]["r"]) for q in oggi], M)
     fuori = []
     for n, luogo in ((1, "centro"), (2, "periferia")):
         T = L[-1][n]
         fuori.append({"luogo": luogo, "stima": True, "t": t * 1000, "temp": round(T, 1), "err": M["errore"][luogo][notte],
                       "umid": None if x["acqua"] is None else round(min(100, 100 * x["acqua"] / vapore(T))), "vento": None if x["vento"] is None else round(x["vento"], 1),
-                      "min": round(min(q[n] for q in oggi), 1), "max": round(max(q[n] for q in oggi), 1),
-                      "serie": [[q[0] * 1000, round(q[n], 1)] for q in L if q[0] > t - GIORNO]})
+                      "min": round(minima if n == 1 else min(q[n] for q in oggi), 1), "max": round(massima if n == 1 else max(q[n] for q in oggi), 1),
+                      "serie": [[q[0] * 1000, round(min(max(q[n], minima), massima) if n == 1 and q[0] >= oggi[0][0] else q[n], 1)] for q in L if q[0] > t - GIORNO]})
     try:
         B = leggi_centro.bollettini(uscita + ".boll")
         loc = [{"t": q[0] * 1000, "rain_rate": q[3]["mm"], "temperature": q[1], "humidity": None if q[3]["acqua"] is None else min(100, 100 * q[3]["acqua"] / vapore(q[1])), "sereno": q[3]["sereno"]} for q in L]

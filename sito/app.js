@@ -118,7 +118,7 @@ async function giorno(d,scrivi=true){
  const lim=(v,s)=>mis(r)?"misurata":`tra ${f1(v-Z*s)} e ${f1(v+Z*s)} °C`;
  box(f1(r.x)+" °C",["Massima",lim(r.x,r.sx)],"hot");box(f1(r.n)+" °C",["Minima",lim(r.n,r.sn)],"cold");
  box(f1(r.m)+" °C",["Media delle 24 ore",`${seg(r.m-r.norma)} °C rispetto al 1991-2020`]);
- box(r.p==null?"–":f1(r.p)+" mm",["Pioggia",...(r.p==null?["dato non ancora disponibile"]:r.pf?["dalle mappe di ARPAE, perché al pluviometro mancano alcune ore"]:r.d>="2007-03-07"&&r.pl===r.ph?["misurata dal pluviometro di Santarcangelo"]:[`tra ${f1(r.pl)} e ${f1(r.ph)} mm (8 volte su 10)`,`probabilità di almeno 1 mm: ${r.pp}%`])],"rain");
+ box(r.p==null?"–":f1(r.p)+" mm",["Pioggia",...(r.p==null?["dato non ancora disponibile"]:r.pf?["dalle mappe di ARPAE, perché al pluviometro mancano alcune ore"]:r.pl===r.ph?["misurata dal pluviometro di Santarcangelo"]:[`tra ${f1(r.pl)} e ${f1(r.ph)} mm (8 volte su 10)`,`probabilità di almeno 1 mm: ${r.pp}%`])],"rain");
  const q=r.sx/Object.values(C.tipico)[r.y>=2001?3:r.y>=1991?2:r.y>=1961?1:0];
  box(r.sx<.05?"Nulla":r.sx<.85?"Bassa":r.sx<1.4?"Media":"Alta",["Incertezza sulla massima",r.sx<.05?"è misurata":q>1.1?"più alta del solito per quegli anni":q<.9?"più bassa del solito per quegli anni":"normale per quegli anni"]);
  mese(r);const[H,vere]=await oreDi(r);if(sel!==d)return;$("os").textContent=vere?"Ora solare. Medie delle misure.":mis(r)?"Ora solare. Minima e massima sono misurate, il resto è stimato.":"Ora solare. La fascia è il margine di errore: 9 volte su 10 il valore vero è lì dentro.";orario(r,H);
@@ -146,11 +146,11 @@ const IND={media:["Temperatura media annua","°C",1,"grey"],tmax:["Media delle m
 function annuale(){
  const k=$("me").value,u=IND[k][1],n=IND[k][2];serie(k,"sa");
  const t=C.tendenza[k];
- const T1=["media","tmax","tmin","g30","g35","notti20","gelo","ghiaccio","rec_tmax","rec_tmin","opp_tmax","opp_tmin"].includes(k);$("tf2").textContent=(T1?"":"I punti pieni sono gli anni misurati, i vuoti quelli stimati. ")+(u=>u.d.endsWith("12-31")?"":C.annuale.anno.includes(u.y)?`Il ${u.y} arriva al ${+u.d.slice(8)} ${MESI[u.d.slice(5,7)-1]}. `:`Il ${u.y} entrerà nel grafico a fine anno. `)(G.at(-1))+(T1?"Le temperature sono tutte stime.":"A Santarcangelo la pioggia è misurata da marzo 2007.");
+ const T1=["media","tmax","tmin","g30","g35","notti20","gelo","ghiaccio","rec_tmax","rec_tmin","opp_tmax","opp_tmin"].includes(k);$("tf2").textContent=(T1?"":"I punti pieni sono gli anni misurati, i vuoti quelli stimati. ")+(u=>u.d.endsWith("12-31")?"":C.annuale.anno.includes(u.y)?`Il ${u.y} arriva al ${+u.d.slice(8)} ${MESI[u.d.slice(5,7)-1]}. `:`Il ${u.y} entrerà nel grafico a fine anno. `)(G.at(-1))+(T1?"Le temperature sono tutte stime.":"A Santarcangelo la pioggia è misurata dal 1990.");
  $("tx").textContent=t?(()=>{const m=n?2:Math.abs(t[1])<1?1:0,i=`(tra ${seg(t[0],m)} e ${seg(t[2],m)})`;return t[0]*t[2]>0?`Dal 1980: ${seg(t[1],m)} ${u} ogni dieci anni ${i}.`:`Dal 1980: ${seg(t[1],m)} ${u} ogni dieci anni ${i}. La tendenza però non è certa.`})():"Dipende da un solo giorno all'anno: varia troppo per indicare una tendenza.";
 }
 // parte dell'anno misurata a Santarcangelo, per la temperatura o la pioggia
-let quote={};function quota(a,k){const p=k.includes("pioggia"),c=(p?"p":"t")+a;return quote[c]??=(q=>q.filter(r=>p?r.d>="2007-03-07"&&r.pl===r.ph:mis(r)).length/q.length)(G.filter(r=>r.y===a))}
+let quote={};function quota(a,k){const p=k.includes("pioggia"),c=(p?"p":"t")+a;return quote[c]??=(q=>q.filter(r=>p?r.pl===r.ph&&!r.pf:mis(r)).length/q.length)(G.filter(r=>r.y===a))}
 function serie(k,dove){
  const[nome,u,n,col]=IND[k],A=C.annuale,D=A[k].map((q,i)=>q&&[A.anno[i],...q]).filter(Boolean),[s,w,h]=svg(dove);
  let a=Math.min(...D.map(q=>q[1])),b=Math.max(...D.map(q=>q[3]));if(!["media","tmax","tmin","rec_tmin","rec_tmax","opp_tmin","opp_tmax"].includes(k))a=0;const e=(b-a)*.05;b+=e;if(a)a-=e;
@@ -159,10 +159,10 @@ function serie(k,dove){
  const mm=D.map((q,i)=>{const z=D.slice(Math.max(0,i-5),i+6);return z.length<8?null:[x(q[0]),y(z.reduce((t,r)=>t+r[2],0)/z.length)]}).filter(Boolean);
  s.append(el("path",{d:linea(mm),fill:"none",stroke:`var(--${col})`,"stroke-width":2.5}));D.forEach(q=>s.append(el("circle",{cx:x(q[0]),cy:y(q[2]),r:w<600?2.5:4,...(quota(q[0],k)>=.5?{fill:`var(--${col})`,stroke:"var(--bg)"}:{fill:"var(--bg)",stroke:`var(--${col})`,"stroke-width":w<600?1:1.7})})));
  for(let t=1940;t<=2020;t+=w<500?20:10)s.append(el("text",{x:x(t),y:h-8,"text-anchor":"middle"},t));
- const l=(w-x0)/D.length;zone(s,D.length,i=>x(D[i][0])-l/2,l,h,i=>`${D[i][0]}\n${f1(D[i][2],n)} ${u}\ntra ${f1(D[i][1],n)} e ${f1(D[i][3],n)}\n${quota(D[i][0],k)>.98?"misurato":quota(D[i][0],k)>.01?"misurato per il "+f1(100*quota(D[i][0],k),0)+"% dei giorni":"stimato"}`);
+ const l=(w-x0)/D.length;zone(s,D.length,i=>x(D[i][0])-l/2,l,h,i=>`${D[i][0]}\n${f1(D[i][2],n)} ${u}\n${f1(D[i][1],n)===f1(D[i][3],n)?"":`tra ${f1(D[i][1],n)} e ${f1(D[i][3],n)}\n`}${quota(D[i][0],k)>.98?"misurato":quota(D[i][0],k)>.01?"misurato per il "+f1(100*quota(D[i][0],k),0)+"% dei giorni":"stimato"}`);
 }
 function trentenni(){
- const T=C.trentenni,c=(r,k,n,u="")=>[f1(r[k][1],n)+u,`tra ${f1(r[k][0],n)} e ${f1(r[k][2],n)}`];
+ const T=C.trentenni,c=(r,k,n,u="")=>[f1(r[k][1],n)+u,f1(r[k][0],n)===f1(r[k][2],n)?"misurata":`tra ${f1(r[k][0],n)} e ${f1(r[k][2],n)}`];
  tabella($("tt"),["Periodo","Media °C","Rispetto al 1961-90","Minime °C","Massime °C","Giorni ≥ 30 °C","Notti tropicali","Giorni di gelo","Pioggia mm"],T.map(r=>[r.periodo,c(r,"media",1),r.periodo==="1961-1990"?["–","riferimento"]:[seg(r.d_media[1])+" °C",`tra ${seg(r.d_media[0])} e ${seg(r.d_media[2])}`],c(r,"tmin",1),c(r,"tmax",1),c(r,"g30",0),c(r,"notti20",0),c(r,"gelo",0),c(r,"pioggia",0)]));
 }
 function mensile(){
@@ -189,7 +189,7 @@ function perMese(){const M=new Map();for(const r of G){const k=r.d.slice(0,7),q=
 function mesi(){
  const j=meseR,L=G.filter(r=>+r.d.slice(5,7)-1===j),P=perMese().filter(q=>q.mm===j),I=P.filter(q=>q.intero),pr=(l,f,n=3)=>[...l].sort(f).slice(0,n);
  $("rm").textContent=MESI[j];[...$("rb").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===j));
- const T=(k,s)=>pr(L,(a,b)=>s*(b[k]-a[k])).map(r=>[`${f1(r[k])} °C`,`${dg(r.d)}, ${cg(r[k],r["s"+k],mis(r))}`]),PI=pr(L.filter(r=>r.y>=1961),(a,b)=>b.p-a.p).map(r=>[`${f1(r.p)} mm`,`${dg(r.d)}${r.ph-r.pl<.15?", misurata":`, tra ${f1(r.pl)} e ${f1(r.ph)}`}`]);
+ const T=(k,s)=>pr(L,(a,b)=>s*(b[k]-a[k])).map(r=>[`${f1(r[k])} °C`,`${dg(r.d)}, ${cg(r[k],r["s"+k],mis(r))}`]),PI=pr(L.filter(r=>r.y>=1961),(a,b)=>b.p-a.p).map(r=>[`${f1(r.p)} mm`,`${dg(r.d)}${r.pl===r.ph?", misurata":`, tra ${f1(r.pl)} e ${f1(r.ph)}`}`]);
  const Q=(k,s,u,n)=>pr(I,(a,b)=>s*(b[k]-a[k])).map(q=>[`${f1(q[k],n)} ${u}`,String(q.y)]);
  tabella($("rt"),[MESI[j].replace(/^./,c=>c.toUpperCase()),"Primo","Secondo","Terzo"],[["Massima più alta",...T("x",1)],["Massima più bassa",...T("x",-1)],["Minima più bassa",...T("n",-1)],["Minima più alta",...T("n",1)],["Giorno più piovoso",...PI],["Mese più caldo",...Q("m",1,"°C",1)],["Mese più freddo",...Q("m",-1,"°C",1)],["Mese più piovoso",...Q("p",1,"mm",0)],["Mese più secco",...Q("p",-1,"mm",0)]]);
  const R=P.at(-1),N=I.filter(q=>q.y>=1991&&q.y<=2020),me=k=>N.reduce((a,q)=>a+q[k],0)/N.length,B=L.filter(r=>r.y===R.y),nn=B.reduce((a,r)=>a+r.norma,0)/B.length,po=[...I].sort((a,b)=>b.m-a.m).findIndex(q=>q.y===R.y)+1;

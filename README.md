@@ -3,7 +3,7 @@
 Il clima e gli estremi di temperatura di Santarcangelo dal 1940 a oggi: stime con il loro margine di errore, e la pioggia misurata dal 2007.
 
 - `sito/`: la pagina e i suoi dati.
-- `strumenti/aggiorna.py`: ricalcola la temperatura in centro e in periferia, legge cielo e previsioni, aggiunge il giorno finito. Lo avvia GitHub ogni 10 minuti (a volte con ritardo).
+- `strumenti/aggiorna.py`: ricalcola la temperatura in centro e in periferia, legge cielo e previsioni, aggiunge il giorno finito. Ogni giro chiama il successivo dopo i minuti di attesa dell'ambiente `attesa` (Settings > Environments > attesa > Wait timer: 8); se la catena si ferma la fa ripartire l'orario di GitHub, spesso in ritardo.
 - `archivio/giorni.json`: i giorni aggiunti dopo l'ultima ricostruzione.
 - `sito/contatti.json`: la chiave del modulo "Contattaci". Finche' e' vuota il modulo non si vede.
 

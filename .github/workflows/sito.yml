@@ -9,13 +9,15 @@ permissions:
   contents: write
   pages: write
   id-token: write
-concurrency:
-  group: sito
-  cancel-in-progress: false
 jobs:
   aggiorna:
     runs-on: ubuntu-latest
     timeout-minutes: 9
+    concurrency:
+      group: sito
+      cancel-in-progress: false
+    outputs:
+      fine: ${{ steps.fine.outputs.s }}
     environment:
       name: github-pages
       url: ${{ steps.online.outputs.page_url }}
@@ -48,3 +50,31 @@ jobs:
           retention-days: 1
       - id: online
         uses: actions/deploy-pages@v5
+      - id: fine
+        run: echo "s=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+  # Gli orari qui sopra GitHub li salta spesso: ogni giro riuscito chiama il successivo. I minuti di attesa sono quelli
+  # dell'ambiente "attesa" (Settings > Environments > attesa > Wait timer: 8): durante l'attesa nessuna macchina e' occupata.
+  prossimo:
+    needs: aggiorna
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: attesa
+    permissions:
+      actions: write
+    steps:
+      - name: Chiama il giro successivo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FINE: ${{ needs.aggiorna.outputs.fine }}
+        run: |
+          if [ $(( $(date +%s) - FINE )) -lt 240 ]; then
+            echo "::notice::Manca il Wait timer nell'ambiente attesa: non chiamo il giro successivo."
+            exit 0
+          fi
+          recenti=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/sito.yml/runs?per_page=20" --jq '[.workflow_runs[] | select(.run_number > '"$GITHUB_RUN_NUMBER"' and (.status != "completed" or .conclusion == "success"))] | length')
+          if [ "$recenti" != 0 ]; then
+            echo "C'e' gia' un giro piu' recente."
+            exit 0
+          fi
+          gh workflow run sito.yml --repo "$GITHUB_REPOSITORY" --ref main

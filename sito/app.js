@@ -167,14 +167,20 @@ function trentenni(){
 }
 function mensile(){
  const a=C.trentenni.find(r=>r.periodo===$("ta").value),b=C.trentenni.find(r=>r.periodo===$("tb").value);
- $("ln").textContent=`Linea piena: ${b.periodo}. Linea tratteggiata: ${a.periodo}. La fascia chiara, quando si vede, è il margine di errore.`;$("lp").textContent=`Barre piene: ${b.periodo} (${f1(b.pioggia[1],0)} mm l'anno). Barre chiare: ${a.periodo} (${f1(a.pioggia[1],0)} mm).`;
+ $("ln").textContent=`Linea piena: ${b.periodo}. Linea tratteggiata: ${a.periodo}. La fascia chiara, quando si vede, è il margine di errore.`;$("lp").replaceChildren(...[[a,.45],[b,1]].map(([r,o])=>{const e=nodo("span",null,"voce"),i=nodo("i");i.style.opacity=o;e.append(i,`${r.periodo}: ${f1(r.pioggia[1],0)} mm l'anno`);return e}));
  {const[s,w,h]=svg("s1"),x0=34,x=i=>x0+(i+.5)*(w-x0)/12,y=v=>10+(34-v)/36*(h-40);assi(s,x0,w,y,[0,10,20,30]);
  for(const[k,c]of[["m_tmax","hot"],["m_tmin","cold"]]){const I=b[k+"_ic"];s.append(el("path",{d:linea([...I.map((q,i)=>[x(i),y(q[1])]),...I.map((q,i)=>[x(i),y(q[0])]).reverse()])+"Z",fill:`var(--${c})`,opacity:.22}),el("path",{d:linea(a[k].map((v,i)=>[x(i),y(v)])),fill:"none",stroke:`var(--${c})`,"stroke-width":2,"stroke-dasharray":"5 4"}),el("path",{d:linea(b[k].map((v,i)=>[x(i),y(v)])),fill:"none",stroke:`var(--${c})`,"stroke-width":2.5}))}
  MB.forEach((m,i)=>s.append(el("text",{x:x(i),y:h-8,"text-anchor":"middle"},w<420?m[0].toUpperCase():m)));
  zone(s,12,i=>x0+i*(w-x0)/12,(w-x0)/12,h,i=>`${MESI[i]}\n${b.periodo}: ${f1(b.m_tmin[i])} / ${f1(b.m_tmax[i])} °C\n${a.periodo}: ${f1(a.m_tmin[i])} / ${f1(a.m_tmax[i])} °C\ndifferenza: ${seg(b.m_tmin[i]-a.m_tmin[i])} / ${seg(b.m_tmax[i]-a.m_tmax[i])}`)}
- {const[s,w,h]=svg("s2"),x0=34,l=(w-x0)/12,M=Math.max(...a.m_pioggia,...b.m_pioggia)*1.08,y=v=>10+(M-v)/M*(h-40),bw=Math.min(14,l/2-2);assi(s,x0,w,y,tacche(0,M,4));
- MB.forEach((m,i)=>{const c=x0+(i+.5)*l;s.append(el("rect",{x:c-bw-1,y:y(a.m_pioggia[i]),width:bw,height:y(0)-y(a.m_pioggia[i]),fill:"url(#c-rain)",opacity:.45}),el("rect",{x:c+1,y:y(b.m_pioggia[i]),width:bw,height:y(0)-y(b.m_pioggia[i]),fill:"url(#c-rain)"}),el("text",{x:c,y:h-8,"text-anchor":"middle"},w<420?m[0].toUpperCase():m))});
- zone(s,12,i=>x0+i*l,l,h,i=>`${MESI[i]}\n${b.periodo}: ${f1(b.m_pioggia[i],0)} mm in ${f1(b.m_gpioggia[i],0)} giorni\n${a.periodo}: ${f1(a.m_pioggia[i],0)} mm in ${f1(a.m_gpioggia[i],0)} giorni`)}
+ {const dice=i=>`${MESI[i]}\n${a.periodo}: ${f1(a.m_pioggia[i],0)} mm in ${f1(a.m_gpioggia[i],0)} giorni\n${b.periodo}: ${f1(b.m_pioggia[i],0)} mm in ${f1(b.m_gpioggia[i],0)} giorni`,stretto=$("s2").clientWidth<480,M=Math.max(...a.m_pioggia,...b.m_pioggia);
+ $("s2").setAttribute("height",stretto?12*42:280);const[s,w,h]=svg("s2");
+ if(stretto){const x0=44,X=v=>v/M*(w-x0-34); // sul telefono una riga per mese, con i millimetri accanto alle barre
+  MB.forEach((m,i)=>{const y=i*42;if(i)s.append(el("line",{x1:0,x2:w,y1:y,y2:y,class:"ax"}));const t=el("text",{x:0,y:y+26},m);t.style.cssText="font-size:16px;font-weight:600;fill:var(--ink)";s.append(t);
+   [[a,.45],[b,1]].forEach(([r,o],n)=>{const v=r.m_pioggia[i],q=el("text",{x:x0+X(v)+6,y:y+18+n*16},f1(v,0));if(n)q.style.cssText="font-weight:600;fill:var(--ink)";s.append(el("rect",{x:x0,y:y+7+n*16,width:X(v),height:13,rx:2,fill:"var(--rain)",opacity:o}),q)});
+   const z=el("rect",{x:0,y,width:w,height:42,fill:"transparent"});z.onpointermove=e=>tip(e,dice(i));z.onpointerleave=()=>tip();s.append(z)});
+ }else{const x0=34,l=(w-x0)/12,y=v=>10+(M*1.08-v)/(M*1.08)*(h-40),bw=Math.min(15,l*.36);assi(s,x0,w,y,tacche(0,M*1.08,4));
+  MB.forEach((m,i)=>{const c=x0+(i+.5)*l;s.append(el("rect",{x:c-bw-1,y:y(a.m_pioggia[i]),width:bw,height:y(0)-y(a.m_pioggia[i]),fill:"url(#c-rain)",opacity:.45}),el("rect",{x:c+1,y:y(b.m_pioggia[i]),width:bw,height:y(0)-y(b.m_pioggia[i]),fill:"url(#c-rain)"}),el("text",{x:c,y:h-8,"text-anchor":"middle"},m))});
+  zone(s,12,i=>x0+i*l,l,h,dice)}}
 }
 // record del mese: classifiche dalla serie giornaliera e dai mesi completi
 let meseR=new Date().getMonth();

@@ -75,19 +75,19 @@ footer p>*{display:inline!important}footer{background:var(--grana) var(--pet);co
 <div class="gio"><svg id="cur" height="96" role="img" aria-label="Temperatura delle ultime 24 ore"></svg><p class="m" id="cud"></p></div></section></header>
 <section class="b" id="prev" hidden><div class="pt"><h2>Oggi e domani</h2><div><button id="pvi" type="button" aria-label="Ore precedenti">‹</button><button id="pva" type="button" aria-label="Ore successive">›</button></div></div>
 <div id="dom" hidden></div><ol id="pv" tabindex="0" aria-label="Previsioni ogni 3 ore, a scorrimento"></ol><div class="qn m"><span id="pvn"></span><button id="pvq" class="as pq" type="button" aria-label="Come sono fatte le previsioni" aria-describedby="pvt">?</button><p id="pvt" class="nt" role="tooltip"></p></div></section>
-<section class="b" id="data" hidden><h2 id="not"></h2><div class="pd" id="nop"></div><p class="m" style="margin:12px 0 0">Le medie sono quelle del 1991-2020, in centro. I record partono dal 1940. Sono tutte stime.</p></section>
+<section class="b" id="data" hidden><h2 id="not"></h2><div class="pd" id="nop"></div><p class="m" style="margin:12px 0 0">Medie del 1991-2020 e record dal 1940, stimati per il centro.</p></section>
 <section class="b"><h2>Il nostro clima</h2><p id="tipo" style="font-size:19px;margin-bottom:26px"></p><div class="ko"><div><div class="sg" id="ks"></div><h3 id="kt"></h3><p id="kp"></p><p id="kr"></p></div>
-<div class="fo"><h3>Pioggia media di luglio, trentennio per trentennio</h3><p class="m">In mm. Il clima diventa mediterraneo quando la pioggia scende sotto tutte e due le linee: quella rossa (40 mm) e quella nera (un terzo del mese più piovoso dell'inverno).</p><svg id="kg" height="290"></svg></div></div></section>
+<div class="fo"><h3>Pioggia media di luglio, trentennio per trentennio</h3><p class="m">In millimetri. Il clima è mediterraneo quando la pioggia di luglio sta sotto entrambe le linee: la rossa è a 40 mm, la nera a un terzo del mese più piovoso dell'inverno.</p><svg id="kg" height="290"></svg></div></div></section>
 <section class="b"><h2>In media fa <span id="hd"></span> più caldo che nel 1961-1990</h2>
 <p><span id="hs"></span></p>
 <div class="cor"><canvas id="stri" role="img" aria-label="Una striscia per ogni anno dal 1940: blu gli anni più freddi del 1961-1990, giallo e rosso i più caldi"></canvas></div><div id="sty"></div>
 <div class="pd" id="pd"></div></section>
-<section class="b"><h2>Da dove vengono i dati</h2><p>Il sito raccoglie le temperature e la pioggia di ogni giorno dal 1940, nel centro di Santarcangelo. Ogni mattina si aggiunge il giorno prima.</p><p>La pioggia è misurata dal 2007. La temperatura è una stima per il centro: dal 2025 viene dalle stazioni ARPAE vicine, prima da ERA5, una ricostruzione mondiale del meteo, corretta con le stazioni di allora. Le stime sono calibrate su quasi due anni di misure in centro. Più si va indietro, più cresce il margine di errore.</p></section>
+<section class="b"><h2>Da dove vengono i dati</h2><p>Qui trovi temperatura e pioggia di ogni giorno dal 1940, nel centro di Santarcangelo. L'archivio si aggiorna ogni mattina.</p><p>La pioggia è misurata in paese dal 2007, prima è stimata. La temperatura è sempre stimata: dal 2025 con le stazioni ARPAE vicine, prima con ERA5, una ricostruzione mondiale del meteo, corretta con le stazioni di allora. Per regolare i calcoli abbiamo usato quasi due anni di misure fatte in centro. Più si va indietro nel tempo, più il margine di errore cresce.</p></section>
 <section class="b"><h2>Le altre pagine</h2><div class="ind"><a href="#archivio"><b>Archivio</b>Tutti i giorni dal 1940, su una mappa a colori.</a><a href="#climi"><b>Clima</b>Le medie di trent'anni, mese per mese.</a><a href="#tendenze"><b>Tendenze</b>Caldo, gelo e pioggia, anno per anno.</a><a href="#record"><b>Record</b>I primati di ogni mese e il gelo del 1985.</a><a href="#pioggia"><b>Pioggia e siccità</b>Gli anni più secchi e le settimane più piovose.</a></div></section>
 </main>
 <main data-v="archivio" hidden>
 <section class="b"><h1>Ogni giorno dal 1940</h1>
-<p><span>Ogni riga è un anno, ogni punto un giorno: toccane uno per aprirlo. Dove manca la misura c'è una stima, con il suo margine di errore.</span></p>
+<p><span>Ogni riga è un anno, ogni punto è un giorno. Toccane uno per vedere i dettagli. Le temperature sono stime, ognuna con il suo margine di errore.</span></p>
 <div class="r" id="mv" role="group" aria-label="Che cosa colorare"></div>
 <div class="leg"><i id="lb"></i><div id="l0"></div></div></section>
 <div id="mw"><canvas id="mappa" role="img" aria-label="Mappa di tutti i giorni dal 1940: un anno per riga, dal primo gennaio a sinistra al 31 dicembre a destra"></canvas><div id="my"></div></div><div id="mm"></div>
@@ -101,7 +101,7 @@ footer p>*{display:inline!important}footer{background:var(--grana) var(--pet);co
 </main>
 <main data-v="climi" hidden>
 <section class="b"><h1>Ogni trentennio recente è più caldo del precedente</h1>
-<p><span>Medie di 30 anni in centro. Sotto ogni numero ci sono i valori possibili: quello vero sta lì in mezzo 9 volte su 10. Un tempo il centro era meno costruito, quindi le notti potevano essere un po' più fresche di così.</span></p>
+<p><span>Medie di 30 anni per il centro. Sotto ogni numero c'è il margine di errore: 9 volte su 10 il valore vero è lì dentro. In passato il centro era meno costruito, quindi le notti erano forse un po' più fresche di quanto stimato.</span></p>
 <div class="scroll"><table class="stack" id="tt"></table></div>
 <div class="r" style="margin-top:30px"><label for="ta">Confronta</label><select id="ta"></select><label for="tb">con</label><select id="tb"></select></div>
 <div class="two"><div><h3>Minime e massime medie, mese per mese</h3><p class="m" id="ln"></p><svg id="s1" height="280"></svg></div><div><h3>Pioggia media, mese per mese (mm)</h3><p class="m" id="lp"></p><svg id="s2" height="280"></svg></div></div></section>
@@ -110,50 +110,50 @@ footer p>*{display:inline!important}footer{background:var(--grana) var(--pet);co
 <section class="b"><h1>Come cambia, anno per anno</h1>
 <div class="r"><label for="me">Mostra</label><select id="me"></select></div>
 <p id="tx" style="font-size:18px"></p><svg id="sa" height="340"></svg>
-<p class="m" style="margin-top:10px">La curva è la media di 11 anni. <span id="tf2"></span></p>
-<p style="margin-top:14px"><span>Anche la media di un anno ha un margine di errore: è la linea verticale. Fra anni vicini l'errore è quasi lo stesso, quindi confrontarli è più sicuro di quanto sembri.</span></p></section>
+<p class="m" style="margin-top:10px">La curva è la media di 11 anni, le linee verticali sono il margine di errore. <span id="tf2"></span></p>
+<p style="margin-top:14px"><span>Anni vicini hanno errori simili: la differenza fra due anni è più sicura dei singoli valori.</span></p></section>
 </main>
 <main data-v="record" hidden>
 <section class="b"><h1>I record di <span id="rm">ogni mese</span></h1>
 <div class="r" id="rb" role="group" aria-label="Mese"></div>
 <p id="rf"></p>
 <div class="scroll"><table class="stack" id="rt"></table></div>
-<p class="m" style="margin-top:12px"><span>Sono stime, con il margine accanto: i record veri potevano essere un po' più estremi. Il giorno più piovoso si conta dal 1961, perché prima i dati sono troppo incerti.</span></p>
+<p class="m" style="margin-top:12px"><span>Le temperature sono stime, con accanto il margine di errore: i record veri possono essere stati un po' più estremi. Il giorno più piovoso è cercato dal 1961 in poi, perché prima i dati sono troppo incerti.</span></p>
 <details><summary>Tutti i mesi a confronto</summary><div class="scroll"><table class="stack" id="ra"></table></div></details></section>
-<section class="b"><h2>Quanto possono essere estremi caldo e freddo</h2>
-<p><span>Le temperature che si raggiungono in media una volta ogni 2, 10, 50 o 100 anni. Gli ultimi due valori sono i meno sicuri.</span></p>
+<section class="b"><h2>Quanto caldo e quanto freddo può fare</h2>
+<p><span>Le temperature raggiunte in media una volta ogni 2, 10, 50 e 100 anni. I valori per 50 e 100 anni sono i meno sicuri.</span></p>
 <div class="two"><div><h3>Massima dell'anno</h3><table id="rx"></table></div><div><h3>Minima dell'inverno</h3><table id="rn"></table></div></div>
-<p class="m" style="margin-top:32px"><span>Anche qui gli anni passati sono stime: il valore vero era spesso un po' più estremo.</span></p><div class="two tre"><div><h3>I giorni più caldi</h3><table id="px"></table></div><div><h3>I giorni più freddi</h3><table id="pn"></table></div><div><h3>I giorni più piovosi</h3><table id="pp"></table></div></div>
+<p class="m" style="margin-top:32px"><span>Anche queste sono stime: spesso il valore vero è stato un po' più estremo.</span></p><div class="two tre"><div><h3>I giorni più caldi</h3><table id="px"></table></div><div><h3>I giorni più freddi</h3><table id="pn"></table></div><div><h3>I giorni più piovosi</h3><table id="pp"></table></div></div>
 <h3 style="margin-top:36px">Il gelo del gennaio 1985</h3>
 <p><span id="gx"></span></p>
 <div class="scroll"><table id="tf"></table></div></section>
 <section class="b"><h2>Le giornate più gelide e le notti più calde</h2>
-<p><span>I giorni che non si sono mai scaldati e le notti che non si sono mai rinfrescate.</span></p>
+<p><span>I giorni rimasti gelidi anche nelle ore più calde e le notti senza un po' di fresco.</span></p>
 <div class="two"><div><h3>Le massime più basse</h3><table id="qx"></table></div><div><h3>Le minime più alte</h3><table id="qn"></table></div></div>
 <div class="two" style="margin-top:32px"><div><h3>Massima più bassa di ogni inverno</h3><svg id="sb" height="260"></svg></div><div><h3>Minima più alta di ogni anno</h3><svg id="sc" height="260"></svg></div></div>
-<p class="m" style="margin-top:10px">Le linee verticali sono il margine di errore, la curva è la media di 11 anni. Ogni inverno porta l'anno in cui finisce.</p>
-<div class="two" style="margin-top:24px"><div><h3>Quanto spesso, massime più basse</h3><table id="ox"></table></div><div><h3>Quanto spesso, minime più alte</h3><table id="on"></table></div></div></section>
+<p class="m" style="margin-top:10px">La curva è la media di 11 anni, le linee verticali sono il margine di errore. Ogni inverno è indicato con l'anno in cui finisce.</p>
+<div class="two" style="margin-top:24px"><div><h3>Ogni quanto capitano massime così basse</h3><table id="ox"></table></div><div><h3>Ogni quanto capitano minime così alte</h3><table id="on"></table></div></div></section>
 </main>
 <main data-v="pioggia" hidden>
 <section class="b"><h1>Siccità e settimane più piovose</h1>
 <p id="sx" style="font-size:18px"></p>
 <div class="r"><label for="sk">Pioggia degli ultimi</label><select id="sk"><option value="3">3 mesi</option><option value="6" selected>6 mesi</option><option value="12">12 mesi</option></select></div>
 <svg id="s3" height="250"></svg>
-<p class="m" style="margin-top:10px"><span>Il grafico confronta la pioggia con quella normale negli stessi mesi (indice SPI). Sotto −1 è siccità, sotto −2 siccità estrema, sopra +1 ha piovuto molto. Tre mesi contano per i campi, dodici per fiumi e falde. L'indice non considera il caldo, che asciuga il terreno.</span></p>
+<p class="m" style="margin-top:10px"><span>L'indice SPI confronta la pioggia caduta con quella normale per gli stessi mesi. Sotto −1 c'è siccità, sotto −2 la siccità è estrema, sopra +1 ha piovuto molto. Per le coltivazioni contano i 3 mesi, per fiumi e falde i 12. L'indice non tiene conto del caldo, che asciuga il terreno.</span></p>
 <div class="two" style="margin-top:22px"><div><h3>Le siccità più gravi</h3><table id="sd"></table></div><div><h3>I periodi più piovosi</h3><table id="sw"></table></div></div>
-<p class="m" style="margin-top:12px"><span>In testa ci sono i periodi più lunghi e intensi. Prima del 1961 i dati sono meno sicuri. È dubbia anche la quantità di pioggia del 1978-80: le due fonti dicono che piovve molto, ma non concordano su quanto.</span></p>
-<h3 style="margin-top:34px">Più giorni di fila senza pioggia</h3><p class="m">Meno di 1 mm al giorno, dal 1961.</p><table id="sg"></table>
-<h3 style="margin-top:36px">Le settimane dell'anno, dalla meno alla più piovosa</h3>
+<p class="m" style="margin-top:12px"><span>In cima ci sono i periodi più lunghi e intensi. I dati prima del 1961 sono meno sicuri. Anche quelli del 1978-80 sono dubbi: secondo le due fonti piovve molto, ma non è chiaro quanto.</span></p>
+<h3 style="margin-top:34px">I periodi più lunghi senza pioggia</h3><p class="m">Giorni di fila con meno di 1 mm, dal 1961.</p><table id="sg"></table>
+<h3 style="margin-top:36px">Le settimane più piovose dell'anno</h3>
 <div class="r"><label for="wk">Anni</label><select id="wk"></select></div>
 <p id="wx"></p><svg id="s5" height="270"></svg>
 <p class="m" style="margin-top:10px">Pioggia media in 7 giorni. Le linee verticali sono il margine di errore.</p></section>
 </main>
-<main data-v="contatti" hidden><section class="b"><h1>Contattaci</h1><p><span>Hai notato un errore, hai vecchi dati o fotografie del tempo a Santarcangelo? Scrivici.</span></p>
+<main data-v="contatti" hidden><section class="b"><h1>Contattaci</h1><p><span>Hai notato un errore? Hai vecchie misure o foto del tempo a Santarcangelo? Scrivici.</span></p>
 <div><form id="cf" novalidate><label>La tua email<input id="ce" type="email" autocomplete="email" maxlength="120" required placeholder="nome@esempio.it"></label>
 <label>Il tuo messaggio<textarea id="cm" maxlength="300" required aria-describedby="cn"></textarea></label><p class="m" id="cn">0 caratteri su 300</p>
 <button id="ci" type="submit">Invia</button><label hidden>Lascia vuoto<input type="checkbox" id="cb" tabindex="-1"></label><p id="cs" role="status"></p></form><p id="cs2" hidden>Il modulo non è ancora attivo.</p></div></section>
 <section class="b" id="pos" hidden><h2>Messaggi ricevuti</h2><p class="m">Li vede solo chi gestisce la pagina.</p><ul id="pol"></ul></section></main>
-<footer class="b"><p>Clima di Santarcangelo di Romagna. Archivio fino al <span id="fi" style="display:inline"></span>. Sono elaborazioni non ufficiali: per le allerte valgono ARPAE e Protezione civile.</p>
+<footer class="b"><p>Clima di Santarcangelo di Romagna. Archivio fino al <span id="fi" style="display:inline"></span>. Questo sito non è ufficiale: per le allerte segui ARPAE e la Protezione civile.</p>
 <p>Fonti: ERA5, con informazioni modificate del Copernicus Climate Change Service 2026, tramite <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0); la Commissione europea e l'ECMWF non sono responsabili dell'uso che se ne fa qui. <a href="https://dati.arpae.it/">ARPAE Emilia-Romagna</a> e <a href="https://www.meteonetwork.eu/">MeteoNetwork</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>), dati rielaborati. NOAA. Le stime sono calibrate sulla stazione di <a href="https://meteosantarcangelo.it/">meteosantarcangelo.it</a> per il centro e su una stazione amatoriale a est del paese per la periferia. Previsioni: modelli dei servizi meteorologici pubblici, tramite Open-Meteo.</p>
 <p>Il sito non usa cookie e non raccoglie dati di chi lo visita. I messaggi di "Contattaci" passano dal servizio Web3Forms, che li inoltra per email.</p></footer>
 <div id="tip" role="tooltip"></div>

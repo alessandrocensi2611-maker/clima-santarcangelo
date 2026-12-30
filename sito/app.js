@@ -18,9 +18,9 @@ for(const c of["hot","cold","rain","pom"]){const g=el("linearGradient",{id:"c-"+
 {const g=el("linearGradient",{id:"vetro"});for(const[o,k]of[[0,"#fff9"],[.16,"#fffc"],[.26,"#fff1"],[.8,"#fff0"],[1,"#7d8f8866"]])g.append(el("stop",{offset:o,"stop-color":k}));$("defs").append(g)}
 
 let G=[],C=null,Q=null,idx=new Map(),sel="",vista="x",ore={};
-const FONTI={e:"stimata da ERA5, dal tempo del giorno e da stazioni lontane",s:"stimata da ERA5, Eraclito61 e stazioni storiche",g:"stimata da ERA5, Eraclito91 e stazioni",v:"stimata da Vergiano, Eraclito91 ed ERG5",m:"stimata da Vergiano, Eraclito91, ERG5 e Savignano",a:"stimata dalle stazioni ARPAE vicine",r:"stimata dalla griglia ERG5 di ARPAE, portata al livello del centro"};
+const FONTI={e:"stimata con ERA5, il tempo di quel giorno e stazioni lontane",s:"stimata con ERA5, le mappe di ARPAE e le stazioni di allora",g:"stimata con ERA5, le mappe di ARPAE e le stazioni vicine",v:"stimata con la stazione di Vergiano e le mappe di ARPAE",m:"stimata con le stazioni di Vergiano e Savignano e le mappe di ARPAE",a:"stimata con le stazioni ARPAE vicine",r:"stimata con le mappe di ARPAE, corrette per il centro"};
 const mis=r=>r.o==="c"; // giorno misurato in centro
-const VISTE={x:["Massima",-2,38,"°C"],n:["Minima",-8,26,"°C"],m:["Media",-4,32,"°C"],an:["Scarto dalla norma",-9,9,"°C"],p:["Pioggia",0,40,"mm"],sx:["Errore massima",0,2.2,"°C"],sn:["Errore minima",0,2.6,"°C"]};
+const VISTE={x:["Massima",-2,38,"°C"],n:["Minima",-8,26,"°C"],m:["Media",-4,32,"°C"],an:["Differenza dalla norma",-9,9,"°C"],p:["Pioggia",0,40,"mm"],sx:["Errore sulla massima",0,2.2,"°C"],sn:["Errore sulla minima",0,2.6,"°C"]};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 // tinte da vecchia litografia: molte tinte, chiare al centro e scure ai due capi
 const TINTE={t:["#35204f","#2f3f80","#2f6f9f","#4fa3a5","#9cc79a","#f0e8a6","#f3c14f","#e88934","#cf4b2a","#9c1f2b","#4f0f22"],p:["#f3ead0","#cfdc9f","#7fbd9a","#2f8f99","#27578c","#41296b"],e:["#f7efd6","#edcf85","#d9954a","#a9552f","#4d2320"]};
@@ -118,10 +118,10 @@ async function giorno(d,scrivi=true){
  const lim=(v,s)=>mis(r)?"misurata":`tra ${f1(v-Z*s)} e ${f1(v+Z*s)} °C`;
  box(f1(r.x)+" °C",["Massima",lim(r.x,r.sx)],"hot");box(f1(r.n)+" °C",["Minima",lim(r.n,r.sn)],"cold");
  box(f1(r.m)+" °C",["Media delle 24 ore",`${seg(r.m-r.norma)} °C rispetto al 1991-2020`]);
- box(r.p==null?"–":f1(r.p)+" mm",["Pioggia",...(r.p==null?["dato non ancora disponibile"]:r.pf?["dalla griglia ERG5 di ARPAE: al pluviometro mancano alcune ore"]:r.d>="2007-03-07"&&r.pl===r.ph?["misurata dal pluviometro di Santarcangelo"]:[`tra ${f1(r.pl)} e ${f1(r.ph)} mm (8 volte su 10)`,`probabilità di almeno 1 mm: ${r.pp}%`])],"rain");
+ box(r.p==null?"–":f1(r.p)+" mm",["Pioggia",...(r.p==null?["dato non ancora disponibile"]:r.pf?["dalle mappe di ARPAE, perché al pluviometro mancano alcune ore"]:r.d>="2007-03-07"&&r.pl===r.ph?["misurata dal pluviometro di Santarcangelo"]:[`tra ${f1(r.pl)} e ${f1(r.ph)} mm (8 volte su 10)`,`probabilità di almeno 1 mm: ${r.pp}%`])],"rain");
  const q=r.sx/Object.values(C.tipico)[r.y>=2001?3:r.y>=1991?2:r.y>=1961?1:0];
- box(r.sx<.05?"Nulla":r.sx<.85?"Bassa":r.sx<1.4?"Media":"Alta",["Incertezza sulla massima",r.sx<.05?"è misurata":q>1.1?"più alta che negli altri giorni di quegli anni":q<.9?"più bassa che negli altri giorni di quegli anni":"come negli altri giorni di quegli anni"]);
- mese(r);const[H,vere]=await oreDi(r);if(sel!==d)return;$("os").textContent=vere?"Ora solare. Medie delle misure.":mis(r)?"Ora solare. Minima e massima sono misurate, il resto è stimato.":"Ora solare. Il valore vero sta nella fascia circa 9 volte su 10.";orario(r,H);
+ box(r.sx<.05?"Nulla":r.sx<.85?"Bassa":r.sx<1.4?"Media":"Alta",["Incertezza sulla massima",r.sx<.05?"è misurata":q>1.1?"più alta del solito per quegli anni":q<.9?"più bassa del solito per quegli anni":"normale per quegli anni"]);
+ mese(r);const[H,vere]=await oreDi(r);if(sel!==d)return;$("os").textContent=vere?"Ora solare. Medie delle misure.":mis(r)?"Ora solare. Minima e massima sono misurate, il resto è stimato.":"Ora solare. La fascia è il margine di errore: 9 volte su 10 il valore vero è lì dentro.";orario(r,H);
 }
 function orario(r,H){
  const[s,w,h]=svg("so");if(!H){s.append(el("text",{x:0,y:30},"Ore non disponibili per questo giorno."));$("to").replaceChildren();return}
@@ -146,8 +146,8 @@ const IND={media:["Temperatura media annua","°C",1,"grey"],tmax:["Media delle m
 function annuale(){
  const k=$("me").value,u=IND[k][1],n=IND[k][2];serie(k,"sa");
  const t=C.tendenza[k];
- const T1=["media","tmax","tmin","g30","g35","notti20","gelo","ghiaccio","rec_tmax","rec_tmin","opp_tmax","opp_tmin"].includes(k);$("tf2").textContent="Punti vuoti: anni stimati. Punti pieni: anni misurati per almeno metà. "+(u=>u.d.endsWith("12-31")?"":C.annuale.anno.includes(u.y)?`Il ${u.y} arriva al ${+u.d.slice(8)} ${MESI[u.d.slice(5,7)-1]}. `:`Il ${u.y} entrerà nel grafico a fine anno. `)(G.at(-1))+(T1?"In centro si misura da febbraio 2025.":"La pioggia si misura a Santarcangelo da marzo 2007.");
- $("tx").textContent=t?(()=>{const m=n?2:Math.abs(t[1])<1?1:0,i=`(tra ${seg(t[0],m)} e ${seg(t[2],m)})`;return t[0]*t[2]>0?`Dal 1980: ${seg(t[1],m)} ${u} ogni dieci anni ${i}.`:`Dal 1980: ${seg(t[1],m)} ${u} ogni dieci anni ${i}. La tendenza non è certa.`})():"Dipende da un solo giorno all'anno, quindi varia molto.";
+ const T1=["media","tmax","tmin","g30","g35","notti20","gelo","ghiaccio","rec_tmax","rec_tmin","opp_tmax","opp_tmin"].includes(k);$("tf2").textContent=(T1?"":"I punti pieni sono gli anni misurati, i vuoti quelli stimati. ")+(u=>u.d.endsWith("12-31")?"":C.annuale.anno.includes(u.y)?`Il ${u.y} arriva al ${+u.d.slice(8)} ${MESI[u.d.slice(5,7)-1]}. `:`Il ${u.y} entrerà nel grafico a fine anno. `)(G.at(-1))+(T1?"Le temperature sono tutte stime.":"A Santarcangelo la pioggia è misurata da marzo 2007.");
+ $("tx").textContent=t?(()=>{const m=n?2:Math.abs(t[1])<1?1:0,i=`(tra ${seg(t[0],m)} e ${seg(t[2],m)})`;return t[0]*t[2]>0?`Dal 1980: ${seg(t[1],m)} ${u} ogni dieci anni ${i}.`:`Dal 1980: ${seg(t[1],m)} ${u} ogni dieci anni ${i}. La tendenza però non è certa.`})():"Dipende da un solo giorno all'anno: varia troppo per indicare una tendenza.";
 }
 // parte dell'anno misurata a Santarcangelo, per la temperatura o la pioggia
 let quote={};function quota(a,k){const p=k.includes("pioggia"),c=(p?"p":"t")+a;return quote[c]??=(q=>q.filter(r=>p?r.d>="2007-03-07"&&r.pl===r.ph:mis(r)).length/q.length)(G.filter(r=>r.y===a))}
@@ -167,7 +167,7 @@ function trentenni(){
 }
 function mensile(){
  const a=C.trentenni.find(r=>r.periodo===$("ta").value),b=C.trentenni.find(r=>r.periodo===$("tb").value);
- $("ln").textContent=`Linea piena: ${b.periodo}. Tratteggiata: ${a.periodo}. Fasce: margine di errore.`;$("lp").textContent=`Barre piene: ${b.periodo} (${f1(b.pioggia[1],0)} mm l'anno). Barre chiare: ${a.periodo} (${f1(a.pioggia[1],0)} mm).`;
+ $("ln").textContent=`Linea piena: ${b.periodo}. Linea tratteggiata: ${a.periodo}. Le fasce sono il margine di errore.`;$("lp").textContent=`Barre piene: ${b.periodo} (${f1(b.pioggia[1],0)} mm l'anno). Barre chiare: ${a.periodo} (${f1(a.pioggia[1],0)} mm).`;
  {const[s,w,h]=svg("s1"),x0=34,x=i=>x0+(i+.5)*(w-x0)/12,y=v=>10+(34-v)/36*(h-40);assi(s,x0,w,y,[0,10,20,30]);
  for(const[k,c]of[["m_tmax","hot"],["m_tmin","cold"]]){const I=b[k+"_ic"];s.append(el("path",{d:linea([...I.map((q,i)=>[x(i),y(q[1])]),...I.map((q,i)=>[x(i),y(q[0])]).reverse()])+"Z",fill:`var(--${c})`,opacity:.22}),el("path",{d:linea(a[k].map((v,i)=>[x(i),y(v)])),fill:"none",stroke:`var(--${c})`,"stroke-width":2,"stroke-dasharray":"5 4"}),el("path",{d:linea(b[k].map((v,i)=>[x(i),y(v)])),fill:"none",stroke:`var(--${c})`,"stroke-width":2.5}))}
  MB.forEach((m,i)=>s.append(el("text",{x:x(i),y:h-8,"text-anchor":"middle"},w<420?m[0].toUpperCase():m)));
@@ -187,7 +187,7 @@ function mesi(){
  const Q=(k,s,u,n)=>pr(I,(a,b)=>s*(b[k]-a[k])).map(q=>[`${f1(q[k],n)} ${u}`,String(q.y)]);
  tabella($("rt"),[MESI[j].replace(/^./,c=>c.toUpperCase()),"Primo","Secondo","Terzo"],[["Massima più alta",...T("x",1)],["Massima più bassa",...T("x",-1)],["Minima più bassa",...T("n",-1)],["Minima più alta",...T("n",1)],["Giorno più piovoso",...PI],["Mese più caldo",...Q("m",1,"°C",1)],["Mese più freddo",...Q("m",-1,"°C",1)],["Mese più piovoso",...Q("p",1,"mm",0)],["Mese più secco",...Q("p",-1,"mm",0)]]);
  const R=P.at(-1),N=I.filter(q=>q.y>=1991&&q.y<=2020),me=k=>N.reduce((a,q)=>a+q[k],0)/N.length,B=L.filter(r=>r.y===R.y),nn=B.reduce((a,r)=>a+r.norma,0)/B.length,po=[...I].sort((a,b)=>b.m-a.m).findIndex(q=>q.y===R.y)+1;
- $("rf").textContent=R.intero?`${MESI[j].replace(/^./,c=>c.toUpperCase())} ${R.y}: media di ${f1(R.m)} °C, ${seg(R.m-me("m"))} rispetto al 1991-2020, ${po}º più caldo su ${I.length}. Pioggia ${f1(R.p,0)} mm, contro ${f1(me("p"),0)} normali.`:`${MESI[j].replace(/^./,c=>c.toUpperCase())} ${R.y}, fino al ${R.n}: media di ${f1(R.m)} °C, ${seg(R.m-nn)} rispetto agli stessi giorni del 1991-2020. Pioggia ${f1(R.p,0)} mm; in un mese intero ne cadono ${f1(me("p"),0)}.`;
+ $("rf").textContent=R.intero?`${MESI[j].replace(/^./,c=>c.toUpperCase())} ${R.y}: media di ${f1(R.m)} °C, ${seg(R.m-me("m"))} rispetto al 1991-2020, ${po}º più caldo su ${I.length}. Pioggia: ${f1(R.p,0)} mm, di solito ${f1(me("p"),0)}.`:`${MESI[j].replace(/^./,c=>c.toUpperCase())} ${R.y}, fino al ${R.n}: media di ${f1(R.m)} °C, ${seg(R.m-nn)} rispetto agli stessi giorni del 1991-2020. Pioggia: ${f1(R.p,0)} mm; di solito in tutto il mese ne cadono ${f1(me("p"),0)}.`;
  const ex=(l,k,s)=>l.reduce((a,r)=>s*(r[k]-a[k])>0?r:a);
  tabella($("ra"),["Mese","Massima più alta","Minima più bassa","Massima più bassa","Minima più alta","Giorno più piovoso"],MESI.map((m,i)=>{const l=G.filter(r=>+r.d.slice(5,7)-1===i),c=(k,s)=>{const r=ex(l,k,s);return[`${f1(r[k])} °C`,dg(r.d)]},p=ex(l.filter(r=>r.y>=1961),"p",1);return[m.replace(/^./,c=>c.toUpperCase()),c("x",1),c("n",-1),c("x",-1),c("n",1),[`${f1(p.p)} mm`,dg(p.d)]]}));
 }
@@ -207,7 +207,7 @@ const setIt=k=>{const g=n=>{const t=new Date(Date.UTC(2023,0,n));return[t.getUTC
 function acqua(){
  if(!Q)return;const k=$("sk").value,S=Q.spi[k],n=S.z.length,ul=mesePiu(S.inizio,n-1),z=S.z[n-1],im=Q.mm.length,mmF=i=>{const t=i+im-n;return Q.mm.slice(t-k+1,t+1).reduce((a,b)=>a+b,0)};
  const nor=i=>{let a=0;for(let j=0;j<k;j++)a+=Q.norma_mesi[mesePiu(S.inizio,i-j)[1]];return a};
- $("sx").textContent=`Ultimi ${k} mesi, fino a ${MESI[ul[1]]} ${ul[0]}: ${f1(mmF(n-1),0)} mm contro ${f1(nor(n-1),0)} normali. ${gradoS(z).replace(/^./,c=>c.toUpperCase())} (indice ${f1(z)}).`;
+ $("sx").textContent=`Negli ultimi ${k} mesi, fino a ${MESI[ul[1]]} ${ul[0]}, sono caduti ${f1(mmF(n-1),0)} mm di pioggia; di solito sono ${f1(nor(n-1),0)}. ${gradoS(z).replace(/^./,c=>c.toUpperCase())} (indice ${f1(z)}).`;
  barre("s3",S.inizio,S.z,3.3,i=>{const[a,m]=mesePiu(S.inizio,i);return `${k} mesi fino a ${MB[m]} ${a}\nindice ${f1(S.z[i])}: ${gradoS(S.z[i])}\n${f1(mmF(i),0)} mm, normale ${f1(nor(i),0)}`});
  const ep=(id,L)=>tabella($(id),["Periodo","Indice",`Pioggia in ${k} mesi`],L.map(r=>[[`${meseIt(r.da)} - ${r.in_corso?"in corso":meseIt(r.a)}`,`${r.mesi} mesi${r.da<"1961"?", meno sicuro":""}`],[f1(r.picco),meseIt(r.quando)],[`${f1(r.mm,0)} mm`,`normale ${f1(r.norma,0)}`]]));ep("sd",S.secchi);ep("sw",S.piovosi);
  tabella($("sg"),["Periodo","Giorni","Pioggia totale"],Q.asciutti.map(r=>[`${dg(r.da)} - ${dg(r.a)}`,String(r.giorni),`${f1(r.mm)} mm`]));
@@ -219,7 +219,7 @@ function settimane(){
  MB.forEach((m,i)=>s.append(el("text",{x:x0+(i+.5)*(w-x0)/12,y:h-8,"text-anchor":"middle"},w<420?m[0].toUpperCase():m)));
  zone(s,52,i=>x0+i*l,l,h,i=>`${setIt(i)}\n${f1(W.mm[i])} mm, tra ${f1(W.basso[i])} e ${f1(W.alto[i])}\ngiorni con almeno 1 mm: ${W.bagnati[i]}%`);
  const v=k=>`${f1(W.mm[k])} mm in media e pioggia in ${W.bagnati[k]} giorni su 100`;
- $("wx").textContent=`La settimana meno piovosa è ${setIt(a)}: ${v(a)}. La più piovosa è ${setIt(b)}: ${v(b)}. La differenza con le altre settimane è piccola, quindi il primato non è sicuro. Il quadro generale sì: piove poco da fine giugno a metà agosto, molto da metà settembre a inizio dicembre.`;
+ $("wx").textContent=`La settimana meno piovosa è ${setIt(a)}: ${v(a)}. La più piovosa è ${setIt(b)}: ${v(b)}. Altre settimane hanno valori simili, quindi il primato è incerto. L'andamento generale invece è chiaro: piove poco da fine giugno a metà agosto, molto da metà settembre a inizio dicembre.`;
 }
 
 // adesso: ultima lettura salvata, poi quella condivisa se è più recente
@@ -277,11 +277,11 @@ function racconto(t){
  const[,V]=periodo();if(!V.length)return["Prova una temperatura","Caricamento dell'archivio…"];
  const N=V.filter(r=>r.y>=1991&&r.y<=2020),med=N.reduce((a,r)=>a+r.m,0)/N.length,caldo=t>=med,ok=caldo?r=>r.x>=t:r=>r.n<=t,q=N.filter(ok).length/N.length*100,ul=[...V].reverse().find(ok),T=C.trentenni.at(-1),
  conta=(a,b)=>G.filter(r=>r.y>=a&&r.y<=b&&ok(r)).length,[a0,a1]=T.periodo.split("-").map(Number),A=conta(1961,1990),B=conta(a0,a1),gg=n=>n===0?"nessun giorno":n===1?"1 giorno":`${n} giorni`;
- const qui=!ul?"In questo periodo dell'anno non è mai successo dal 1940.":`In questo periodo dell'anno succede ${q===0?"molto di rado":q<1?"meno di 1 giorno su 100":`${f1(q,0)} ${Math.round(q)===1?"giorno":"giorni"} su 100`}. L'ultima volta: ${giornoIt(ul.d)}.`;
- const anno=A>=30&&B>=30?`In un anno sono circa ${f1(B/30,0)} giorni.`:A+B>0?`È raro in tutto l'anno. In trent'anni: ${gg(B)} nel ${T.periodo}.`:G.some(ok)?"È successo pochissime volte dal 1940.":"Dal 1940 non è mai successo in nessun mese.";
+ const qui=!ul?"In questo periodo dell'anno non è mai capitato, almeno dal 1940.":`In questo periodo dell'anno capita ${q===0?"molto di rado":q<1?"in meno di 1 giorno su 100":`in ${f1(q,0)} ${Math.round(q)===1?"giorno":"giorni"} su 100`}. L'ultima volta: ${giornoIt(ul.d)}.`;
+ const anno=A>=30&&B>=30?`In un anno capita circa ${f1(B/30,0)} ${Math.round(B/30)===1?"volta":"volte"}.`:A+B>0?`È raro in tutto l'anno: ${gg(B)} nel ${T.periodo}.`:G.some(ok)?"È capitato pochissime volte dal 1940.":"Dal 1940 non è mai capitato in nessun mese.";
  return[caldo?`Da ${f1(t,0)}° in su`:`Da ${f1(t,0)}° in giù`,qui+"\n"+anno];
 }
-const NOTA=q=>`È una stima, non una misura diretta. Ogni quarto d'ora si parte dalla temperatura di Vergiano e la si corregge con altre otto stazioni ARPAE dei dintorni, l'ora, la stagione, il vento, l'umidità e il sole.\nLe correzioni sono ricavate ${q.luogo==="centro"?"da quasi due anni di misure in centro":"dalle misure di una stazione amatoriale a est del paese, da aprile a dicembre 2026"}.\n9 volte su 10 l'errore è entro ${f1(q.err)}°. Nelle notti peggiori può superare i 2°. Anche minima e massima sono stimate.\nLa temperatura percepita è calcolata da umidità e vento, all'ombra.`;
+const NOTA=q=>`È una stima, non una misura. Partiamo dalla temperatura misurata a Vergiano e la correggiamo con altre otto stazioni ARPAE, tenendo conto di ora, stagione, vento, umidità e sole. Il calcolo si ripete ogni quarto d'ora.\nPer regolarlo abbiamo usato ${q.luogo==="centro"?"quasi due anni di misure fatte in centro":"le misure di una stazione amatoriale a est del paese, da aprile a dicembre 2026"}.\n9 volte su 10 l'errore è entro ${f1(q.err)}°, ma in certe notti può superare i 2°. Anche minima e massima sono stimate.\nLa temperatura percepita tiene conto di umidità e vento, all'ombra.`;
 function mostraOra(){
  if(!ora)return;ter??=termometro();const q=ora,n=(v,u)=>Number.isFinite(v)?f1(v,v%1?1:0)+u:"–",a=percepita(q),p=passato!=null?q.serie[passato]:null,t=esplora??p?.[1]??q.temp,R=esplora!=null?racconto(esplora):null;
  $("lu").hidden=!LETTE.periferia||!LETTE.centro;$("lu").replaceChildren(...Object.keys(LUOGHI).filter(k=>LETTE[k]).map(k=>{const b=nodo("button",LUOGHI[k]);b.append(nodo("b",f1(LETTE[k].temp)+"°"));b.setAttribute("aria-pressed",k===luogo);b.onclick=()=>{scelto=true;luogo=k;ora=LETTE[k];torna();$("lu").querySelector("[aria-pressed=true]").focus()};return b}));
@@ -302,7 +302,7 @@ function curva(){
  for(let i=0,q=0;i<D.length;i++){const p=D[i][0],hh=+oraIt(p).slice(0,2),mm=+oraIt(p).slice(3);if(hh%6===0&&mm<10&&x(p)-q>40){q=x(p);s.append(el("line",{x1:x(p),x2:x(p),y1:6,y2:h-20,class:"ax"}),el("text",{x:cl(x(p),14,w-14),y:h-4,"text-anchor":"middle"},hh))}}
  const P=D.map(p=>[x(p[0]),y(p[1])]);s.append(el("path",{d:linea(P)+`L${x(t1)} ${h-20}L${x(t0)} ${h-20}Z`,fill:"url(#cg)",opacity:.28}),el("path",{d:linea(P),transform:"translate(0 2.5)",fill:"none",stroke:"#3a2208",opacity:.28,"stroke-width":4}),el("path",{d:linea(P),fill:"none",stroke:"url(#cg)","stroke-width":3.5,"stroke-linejoin":"round"}));
  const i=passato??D.length-1;s.append(el("line",{x1:P[i][0],x2:P[i][0],y1:4,y2:h-20,stroke:"var(--ink)","stroke-width":1.5}),el("circle",{cx:P[i][0],cy:P[i][1],r:7,fill:"url(#ottone)",stroke:"#4a300a"}));
- $("cud").textContent=passato!=null?`${oraIt(D[i][0])}: ${f1(D[i][1])}°`:"Le ultime 24 ore. Scorri il dito sulla curva.";
+ $("cud").textContent=passato!=null?`${oraIt(D[i][0])}: ${f1(D[i][1])}°`:"Le ultime 24 ore. Trascina sulla curva per rivederle.";
  const va=e=>{const X=e.clientX-s.getBoundingClientRect().left;let k=0;P.forEach((p,j)=>{if(Math.abs(p[0]-X)<Math.abs(P[k][0]-X))k=j});esplora=null;passato=k===D.length-1?null:k;mostraOra()};
  s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);s.dataset.g=1;va(e)};s.onpointermove=e=>{if(s.dataset.g)va(e)};s.onpointerup=s.onpointercancel=()=>delete s.dataset.g;
 }
@@ -327,7 +327,7 @@ function previsioni(q){if(q){if(!Array.isArray(q.ore)||PREV?.t>=q.t)return;PREV=
   d.append(t,s,nodo("b",f1(o.temp,0)+"°"),nodo("span",PAROLE[k]),nodo("span",mm>=.3?`${nv?"neve, ":""}${f1(mm,mm<10?1:0)} mm${nv?" d'acqua":""}`:o.prob>=15?"forse qualche goccia":"niente pioggia"),nodo("span",`probabilità ${f1(o.prob||0,0)}%`),nodo("span",`vento ${f1(o.vento||0,0)} km/h`));return d}));
  $("pv").scrollLeft=x;frecce();
  $("pvn").textContent=`Ultimo aggiornamento ${quandoL(PREV.t)}. Modelli: ${PREV.modelli||"Open-Meteo"}.`;
- $("pvt").textContent=`Le previsioni si aggiornano ogni 12 ore. Sono la media di cinque modelli, corretta sul centro del paese: ICON-2I (Italia), ICON-EU (Germania), AROME (Francia), IFS e AIFS (centro europeo, il secondo con intelligenza artificiale). I dati arrivano da Open-Meteo.\nIn ogni riquadro la temperatura è quella dell'ora indicata, cielo e pioggia valgono per le tre ore prima.\nMinima e massima di domani considerano tutta la giornata, quindi possono andare oltre quelle dei riquadri. La pioggia di domani è la probabilità che ne cada almeno mezzo millimetro.\nIn un anno di prove, con un giorno di anticipo, l'errore medio è stato di circa ${f1(PREV.err||.9)}°.`}
+ $("pvt").textContent=`Le previsioni si aggiornano ogni 12 ore. Sono la media di cinque modelli, corretta per il centro del paese: ICON-2I (Italia), ICON-EU (Germania), AROME (Francia), IFS e AIFS (centro europeo, il secondo con intelligenza artificiale). Dati di Open-Meteo.\nLa temperatura è quella dell'ora indicata; cielo e pioggia riguardano le tre ore prima.\nPer domani, minima e massima valgono per tutta la giornata; la percentuale è la probabilità che cadano almeno 0,5 mm di pioggia.\nIn un anno di prove, le temperature previste il giorno prima hanno sbagliato in media di ${f1(PREV.err||.9)}°.`}
 const frecce=()=>{const p=$("pv"),m=p.scrollWidth-p.clientWidth;$("pvi").disabled=p.scrollLeft<4;$("pva").disabled=p.scrollLeft>m-4};
 $("pv").onscroll=frecce;addEventListener("resize",frecce);for(const[b,v]of[["pvi",-1],["pva",1]])$(b).onclick=()=>$("pv").scrollBy({left:v*$("pv").clientWidth*.8,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&document.activeElement?.classList.contains("as"))document.activeElement.blur()});
@@ -360,7 +360,7 @@ function estremi(){
 function freddo(){
  const F=C.freddo,N={rimini:"Rimini città",cesena:"Cesena",cesenatico:"Cesenatico",forli:"Forlì città",novafeltria:"Novafeltria",rimini_ap:"Aeroporto di Rimini",cervia_ap:"Aeroporto di Cervia",forli_ap:"Aeroporto di Forlì"},R=F.giorni.map(d=>G[idx.get(d)]);
  tabella($("tf"),["Minime, °C",...F.giorni.map(d=>+d.slice(8)+" gen")],[["Stima, centro",...R.map(r=>[f1(r.n),`${f1(r.n-Z*r.sn)} a ${f1(r.n+Z*r.sn)}`])],...Object.keys(N).map(k=>[N[k],...F.stazioni[k].map(v=>f1(v))])]);
- const r=R[F.giorni.indexOf("1985-01-12")];$("gx").textContent=`All'aeroporto di Rimini si arrivò a −17 °C, a quello di Forlì a −19; nelle altre stazioni vicine, nelle stesse notti, fra −9 e −16. Per la notte del 12 gennaio la stima per il centro è di ${f1(r.n)} °C. Gli aeroporti sono in pianura aperta, dove con neve e cielo sereno l'aria gelida ristagna. Le campagne intorno a Santarcangelo possono essersi avvicinate a quei valori, ma non ci sono misure pubbliche.`}
+ const r=R[F.giorni.indexOf("1985-01-12")];$("gx").textContent=`All'aeroporto di Rimini si arrivò a −17 °C, a quello di Forlì a −19. Nelle altre stazioni vicine, in quelle notti, le minime furono fra −9 e −16. In centro, nella notte del 12 gennaio, stimiamo ${f1(r.n)} °C. Gli aeroporti sono in aperta pianura, dove con neve e cielo sereno l'aria gelida ristagna. Nelle campagne intorno a Santarcangelo può aver fatto quasi altrettanto freddo, ma non ci sono misure pubbliche.`}
 // pagine: una alla volta, scelte dal # dell'indirizzo; una data apre l'archivio
 const PAGINE={oggi:()=>{if(C)casa()},archivio:()=>{mappa();giorno(sel,false)},climi:()=>{trentenni();mensile();confronto()},tendenze:annuale,record:()=>{mesi();estremi();serie("opp_tmax","sb");serie("opp_tmin","sc");freddo()},pioggia:acqua,contatti:()=>{}};let pagina="oggi";
 const pronta=()=>G.length>0;
@@ -377,17 +377,17 @@ function vai(su=true){
 const percepita=q=>[q.temp,q.umid,q.vento].every(Number.isFinite)?q.temp+.33*q.umid/100*6.105*Math.exp(17.27*q.temp/(237.7+q.temp))-.7*q.vento/3.6-4:null;
 function casa(){
  const A=C.annuale,T=C.trentenni,u=T.at(-1),v=T.find(r=>r.periodo==="1961-1990"),k=u.koppen;
- $("hd").textContent=f1(u.d_media[1])+" °C";$("hs").textContent=`È la differenza fra la media ${u.periodo} e quella 1961-1990, in centro. Il margine va da ${f1(u.d_media[0])} a ${f1(u.d_media[2])} °C. Ogni striscia è un anno: blu se più freddo del 1961-1990, gialla o rossa se più caldo.`;
+ $("hd").textContent=f1(u.d_media[1])+" °C";$("hs").textContent=`È la differenza fra la media ${u.periodo} e quella 1961-1990. Con il margine di errore, sta fra ${f1(u.d_media[0])} e ${f1(u.d_media[2])} °C. Ogni striscia è un anno: blu se è stato più freddo del 1961-1990, gialla o rossa se è stato più caldo.`;
  const c=$("stri"),w=c.clientWidth,h=c.clientHeight,d=Math.min(2,devicePixelRatio||1),n=A.media.length;c.width=w*d;c.height=h*d;const g=c.getContext("2d"),s=stops("an");
  A.media.forEach((q,i)=>{const z=q[1]-v.media[1];g.fillStyle=`rgb(${colore(s,.45+z/(z>0?5.2:4))})`;g.fillRect(Math.floor(i*c.width/n),0,Math.ceil(c.width/n)+1,c.height);const x=i*c.width/n,p=c.width/n,o=g.createLinearGradient(x,0,x+p,0);o.addColorStop(0,"#0005");o.addColorStop(.3,"#fff4");o.addColorStop(.6,"#fff0");o.addColorStop(1,"#0004");g.fillStyle=o;g.fillRect(x,0,p,c.height)});
  c.onpointermove=e=>{const i=cl(Math.floor((e.clientX-c.getBoundingClientRect().left)/w*n),0,n-1);tip(e,`${A.anno[i]}\n${f1(A.media[i][1])} °C, ${seg(A.media[i][1]-v.media[1])} dal 1961-1990`)};c.onpointerleave=()=>tip();
  $("sty").replaceChildren(...[0,20,40,60,n-1].map(i=>nodo("span",A.anno[i])));
  const p=(t,k,m,x,er="erano")=>{const e=nodo("div"),i=nodo("div",`in passato ${er} ${f1(v[k][1],m)}${x}`),a=nodo("button","*"),z=nodo("p","Rispetto al periodo 1961-1990");i.className="qn";a.className="as";a.type="button";a.setAttribute("aria-label","Quale passato");z.className="nt";z.id="z"+k;z.setAttribute("role","tooltip");a.setAttribute("aria-describedby",z.id);i.append(a,z);e.append(nodo("b",`${f1(u[k][1],m)}${x}`),nodo("span",t),i);return e};
  $("pd").replaceChildren(p("temperatura media","media",1," °C","era"),p("notti tropicali l'anno (almeno 20 °C)","notti20",0,""),p("giorni l'anno da 30 °C in su","g30",0,""),p("giorni di gelo l'anno","gelo",0,""),p("pioggia l'anno","pioggia",0," mm"));
- $("tipo").textContent=`Temperato umido, con estati calde. La media di gennaio è di ${f1(k.freddo)} °C, quella di luglio di ${f1(k.caldo)} °C. Piove tutto l'anno, di più in autunno. Il mare è a una decina di chilometri.`;
- const pari=v.koppen.sigla===k.sigla;$("ks").textContent=k.sigla;$("kt").textContent=pari?"La classificazione del 1961-1990 vale ancora, per poco":`La classe di Köppen è cambiata: era ${v.koppen.sigla}`;
- $("kp").textContent=pari?`Nella classificazione di Köppen, Cfa è un clima temperato con estati calde e piogge in ogni stagione. Santarcangelo però si avvicina al clima mediterraneo, che ha estati secche. A luglio cadevano ${v.koppen.secco} mm di pioggia, ora ${k.secco}: sotto i ${Math.min(40,k.terzo)} mm la sigla diventerebbe Csa.`:"";
- $("kr").textContent=v.koppen.trewartha==="Do"&&k.trewartha==="C"?`Secondo un'altra classificazione, quella di Trewartha, il clima è già cambiato: da temperato oceanico a subtropicale umido. Per esserlo servono 8 mesi con una media di almeno 10 °C: erano ${v.koppen.mesi10}, ora sono ${k.mesi10}.`:"";
+ $("tipo").textContent=`Il clima è temperato, con estati calde e piogge tutto l'anno, più abbondanti in autunno. La temperatura media è di ${f1(k.freddo)} °C a gennaio e di ${f1(k.caldo)} °C a luglio. Il mare è a poco meno di 8 chilometri in linea d'aria.`;
+ const pari=v.koppen.sigla===k.sigla;$("ks").textContent=k.sigla;$("kt").textContent=pari?"La sigla è la stessa del 1961-1990, ma per poco":`La sigla è cambiata: nel 1961-1990 era ${v.koppen.sigla}`;
+ $("kp").textContent=pari?`Nella classificazione di Köppen, Cfa indica un clima temperato con estati calde e piogge in ogni stagione. Santarcangelo però si avvicina al clima mediterraneo (Csa), che ha estati secche. A luglio cadevano in media ${v.koppen.secco} mm di pioggia, ora ${k.secco}: sotto i ${Math.min(40,k.terzo)} la sigla cambierebbe.`:"";
+ $("kr").textContent=v.koppen.trewartha==="Do"&&k.trewartha==="C"?`Nella classificazione di Trewartha, invece, il clima è già cambiato: da temperato oceanico a subtropicale umido. Il passaggio avviene quando almeno 8 mesi hanno una media di 10 °C o più: erano ${v.koppen.mesi10}, ora sono ${k.mesi10}.`:"";
  {const[s,w,h]=svg("kg"),x0=30,M=84,l=(w-x0)/T.length,y=v=>12+(M-v)/M*(h-62);assi(s,x0,w,y,[0,20,40,60]);
  T.forEach((r,i)=>{const q=r.koppen,x=x0+i*l+l*.16,L=l*.68,e=L*.16,z=q.secco,y0=y(0),c=z<40?"pom":"rain",gr=(a,o={})=>s.append(el("ellipse",{cx:x+L/2,rx:L/2,ry:e,...a,...o}));
   // pluviometro di vetro: cilindro, acqua e menisco

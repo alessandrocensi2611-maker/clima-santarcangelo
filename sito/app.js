@@ -18,7 +18,7 @@ for(const c of["hot","cold","rain","pom"]){const g=el("linearGradient",{id:"c-"+
 {const g=el("linearGradient",{id:"vetro"});for(const[o,k]of[[0,"#fff9"],[.16,"#fffc"],[.26,"#fff1"],[.8,"#fff0"],[1,"#7d8f8866"]])g.append(el("stop",{offset:o,"stop-color":k}));$("defs").append(g)}
 
 let G=[],C=null,Q=null,idx=new Map(),sel="",vista="x",ore={};
-const FONTI={e:"stimata con ERA5, il tempo di quel giorno e stazioni lontane",s:"stimata con ERA5, le mappe di ARPAE e le stazioni di allora",g:"stimata con ERA5, le mappe di ARPAE e le stazioni vicine",v:"stimata con la stazione di Vergiano e le mappe di ARPAE",m:"stimata con le stazioni di Vergiano e Savignano e le mappe di ARPAE",a:"stimata con le stazioni ARPAE vicine",r:"stimata con le mappe di ARPAE, corrette per il centro"};
+const FONTI={n:"stimata con le stazioni ARPAE vicine",e:"stimata con ERA5, il tempo di quel giorno e stazioni lontane",s:"stimata con ERA5, le mappe di ARPAE e le stazioni di allora",g:"stimata con ERA5, le mappe di ARPAE e le stazioni vicine",v:"stimata con la stazione di Vergiano e le mappe di ARPAE",m:"stimata con le stazioni di Vergiano e Savignano e le mappe di ARPAE",a:"stimata con le stazioni ARPAE vicine",r:"stimata con le mappe di ARPAE, corrette per il centro"};
 const mis=r=>r.o==="c"; // giorno misurato in centro
 const VISTE={x:["Massima",-2,38,"°C"],n:["Minima",-8,26,"°C"],m:["Media",-4,32,"°C"],an:["Differenza dalla norma",-9,9,"°C"],p:["Pioggia",0,40,"mm"],sx:["Errore sulla massima",0,2.2,"°C"],sn:["Errore sulla minima",0,2.6,"°C"]};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -49,7 +49,7 @@ const linea=(p)=>p.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).j
 function zone(s,n,x,larg,h,testo,tocca){if(!(larg>0))return;for(let i=0;i<n;i++){const r=el("rect",{x:x(i),y:0,width:larg,height:h,fill:"transparent"});r.onpointermove=e=>tip(e,testo(i));r.onpointerleave=()=>tip();if(tocca){r.style.cursor="pointer";r.onclick=()=>{tip();tocca(i)}}s.append(r)}}
 
 const stag=d=>[0,0,1,1,1,2,2,2,3,3,3,0][+d.slice(5,7)-1];
-function sdOra(r,h,t){const k=r.nu<30?0:r.nu<75?1:2,f=C.sd_ora[+(r.y>=2001)][stag(r.d)][h][k],w=cl((t-r.n)/Math.max(.5,r.x-r.n),0,1);return Math.hypot(f,w*r.sx,(1-w)*r.sn)}
+function sdOra(r,h,t){const k=r.nu<30?0:r.nu<75?1:2,rete=r.f==="n"||r.f==="a",f=C.sd_ora[+rete][stag(r.d)][h][k];if(rete)return f;const w=cl((t-r.n)/Math.max(.5,r.x-r.n),0,1);return Math.hypot(f,w*r.sx,(1-w)*r.sn)}
 const caricaOre=y=>caricaFile(y-y%5);
 async function caricaFile(y){if(!ore[y])ore[y]=fetch(`ore/${y}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>new Map(a.map(q=>[q[0],q.slice(1).map(v=>v/10)]))).catch(()=>{delete ore[y];return null});return ore[y]}
 

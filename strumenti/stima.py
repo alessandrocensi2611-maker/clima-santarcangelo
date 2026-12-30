@@ -1,7 +1,9 @@
 """Stima della temperatura di adesso in centro e in periferia, dalle stazioni ARPAE dei dintorni (dati aperti, ogni 15 minuti).
 
-python3 stima.py FILE     scrive [centro, periferia], ognuno come leggi_centro.py piu' stima e err (margine: 9 volte su 10)
-I pesi sono in stima.json, preparati da strumenti/calibra_stima.py. Solo libreria standard.
+python3 stima.py FILE     scrive [centro, periferia], ognuno come leggi_centro.py piu' stima, err (margine: 9 volte su 10) e avanti
+Le letture arrivano con 10-60 minuti di ritardo: "avanti" ha la temperatura prevista per ogni quarto d'ora dopo l'ultima lettura, con il
+margine, e la pagina mostra quella dell'ora in cui la si guarda. I pesi sono in stima.json, preparati da strumenti/calibra_stima.py.
+Solo libreria standard.
 """
 import gzip, json, math, os, sys, time, urllib.request
 from datetime import datetime, timedelta, timezone
@@ -10,11 +12,16 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 FONTE = "https://dati-simc.arpae.it/opendata/osservati/meteo/"
 STAZIONI = {(1250050, 4403456): "verg", (1254549, 4405651): "ausa", (1257354, 4405919): "rurb", (1227459, 4408903): "carp",
             (1253622, 4395249): "mula", (1265516, 4400035): "ricc", (1226806, 4416562): "mart", (1258065, 4392705): "mcol",
-            (1240132, 4420645): "cesp", (1243751, 4406832): "sant"}
+            (1240132, 4420645): "cesp", (1243751, 4406832): "sant", (1244649, 4393753): "smar", (1220682, 4408571): "rove",
+            (1228611, 4390111): "nova", (1216866, 4399691): "iott", (1271139, 4392610): "morc", (1273940, 4395847): "catt",
+            (1214217, 4415206): "bert", (1266972, 4387389): "salu", (1216020, 4431392): "spie"}
 VARI = {"B12101": "t", "B13003": "u", "B14198": "r", "B11002": "v", "B13011": "p"}
 SCOSTA = ["t_ausa", "t_carp", "t_mula", "t_mart", "t_ricc", "t_mcol", "t_rurb", "t_cesp"]
 ALTRE = ["r_mula", "r_rurb", "v_mula", "v_rurb", "v_mart", "u_verg", "u_carp", "u_mula", "u_ricc"]
-CHIAVI = ["t_verg", *SCOSTA, *ALTRE]
+NUOVE = ["t_smar", "t_rove", "t_nova", "t_iott", "t_morc", "t_catt", "t_bert", "t_salu", "t_spie"]  # anche in quota: di notte dicono se c'e' inversione
+PERIF = ["t_smar", "t_rove", "t_iott", "t_morc", "t_catt", "t_spie"]
+CHIAVI = ["t_verg", *SCOSTA, *ALTRE, *NUOVE]
+PASSI = 12  # quarti d'ora in avanti
 GIORNO = 86400
 
 
@@ -69,12 +76,14 @@ def base(r, scarti):
 
 
 def ingressi(t, r, M):
-    """(livello di partenza, numeri per il centro, numeri per la periferia). Dove una stazione tace si mette il suo valore tipico."""
+    """(livello di partenza, numeri per il centro, numeri per la periferia, numeri per gli alberi). Dove una stazione tace si mette il suo
+    valore tipico; agli alberi si dice che manca."""
     b = base(r, M["scarti"])
     if b is None:
         return None
     s, o, j = sole(t)
     a = 2 * math.pi * j / 365.25
+    grezzi = [r[k] - b if r.get(k) is not None else None for k in (*SCOSTA, *NUOVE)] + [r.get(k) for k in ALTRE] + [b, s, o, j]
     x = {k: r[k] - b if r.get(k) is not None else M["tipici"][k] for k in SCOSTA}
     x.update({k: r[k] if r.get(k) is not None else M["tipici"][k] for k in ALTRE})
     x.update(base=b, sole=s, ovest=o, j1=math.cos(a), j2=math.sin(a))
@@ -85,7 +94,19 @@ def ingressi(t, r, M):
     c += [v, su, n * v, n]
     p = [x[k] for k in (*SCOSTA, "r_mula", "u_verg", "base", "sole", "ovest", "j1", "j2")]
     p += [s * o, n, n * v, v, s * x["j1"], *(n * x[k] for k in ("t_ausa", "t_carp", "t_ricc", "t_mula")), su * x["r_mula"] / 500]
-    return b, c, p
+    p += [r[k] - b if r.get(k) is not None else M["tipici"][k] for k in PERIF]
+    return b, c, p, grezzi
+
+
+def alberi(A, x):
+    """Somma degli alberi decisionali: ogni nodo e' [numero, soglia, 1 se chi manca va a sinistra, sinistra, destra], ogni foglia un valore."""
+    y = A["zero"]
+    for n in A["alberi"]:
+        while type(n) is list:
+            v = x[n[0]]
+            n = n[3] if (n[2] if v is None else v <= n[1]) else n[4]
+        y += n
+    return y
 
 
 def stima(t, r, M):
@@ -93,7 +114,40 @@ def stima(t, r, M):
     q = ingressi(t, r, M)
     if not q:
         return None
-    return tuple(q[0] + p["zero"] + sum(w * (x - m) for w, x, m in zip(p["pesi"], f, p["medie"])) for f, p in ((q[1], M["centro"]), (q[2], M["periferia"])))
+    c, p = (q[0] + p["zero"] + sum(w * (x - m) for w, x, m in zip(p["pesi"], f, p["medie"])) for f, p in ((q[1], M["centro"]), (q[2], M["periferia"])))
+    return c + alberi(M["ritocco"], q[3]), p
+
+
+def liscia(X, M):
+    """Il paese cambia temperatura piu' lentamente delle stazioni: ogni valore si mescola con quelli di mezz'ora prima e dopo.
+    X = {secondi: stima}. Ritorna (serie mescolata, la stessa quando dopo non c'e' ancora niente)."""
+    def media(t, W):
+        v = [(w, X[t + 900 * k]) for k, w in W if t + 900 * k in X]
+        return sum(w * x for w, x in v) / sum(w for w, _ in v)
+    prima, tutti = M["liscia"]["prima"], M["liscia"]["tutti"]
+    fine = {t: media(t, prima) for t in X}
+    return {t: media(t, tutti) if t + 900 in X else fine[t] for t in X}, fine
+
+
+def andamento(t, n, D, B, S):
+    """Numeri per portare la stima dal quarto d'ora t a n quarti dopo. D: letture, B: livello di partenza, S: stima, per secondi."""
+    d = lambda X, k: X[t] - X[u] if (u := t - 900 * k) in X else None
+    r, a, b, c = D[t], sole(t), sole(t + 900 * n), sole(t + 900 * n + 1800)
+    k, z = r.get("r_mula"), D.get(t - 1800, {}).get("r_mula")
+    return [n, *(d(B, k) for k in (1, 2, 4, 8)), *(d(S, k) for k in (1, 2, 4)), S[t] - B[t], k, None if k is None or z is None else k - z,
+            r.get("v_mula"), r.get("u_verg"), b[0], b[1], max(0, b[0]) - max(0, a[0]), c[0] - b[0], b[2]]
+
+
+def avanti(L, M):
+    """{luogo: [[temperatura, margine] di ogni quarto d'ora dopo l'ultimo]}. L come da righe()."""
+    t, D = L[-1][0], {q[0]: q[3]["r"] for q in L}
+    B = {u: b for u, r in D.items() if (b := base(r, M["scarti"])) is not None}
+    fuori = {}
+    for i, luogo in ((1, "centro"), (2, "periferia")):
+        S, e = liscia({q[0]: q[3]["grezzi"][i - 1] for q in L}, M)[1], M["errore"][luogo]
+        fuori[luogo] = [[round(S[t] + M["quanto"][luogo][n - 1] * alberi(M["avanti"][luogo], andamento(t, n, D, B, S)), 1),
+                         round(e["notte" if sole(t + 900 * n)[0] < 0 else "giorno"] * M["cresce"][luogo][n - 1], 1)] for n in range(1, PASSI + 1)]
+    return fuori
 
 
 def vapore(c):
@@ -101,7 +155,12 @@ def vapore(c):
 
 
 def completa(D):
-    """Alcune stazioni arrivano fino a un'ora dopo le altre: intanto vale la loro ultima lettura, se ha meno di 90 minuti."""
+    """Alcune stazioni arrivano fino a un'ora dopo le altre: intanto vale la loro ultima lettura, se ha meno di 90 minuti.
+    Fra due letture della stessa stazione (alcune trasmettono ogni mezz'ora) si va in linea retta."""
+    prossimi, dopo = {}, {}
+    for t in sorted(D, reverse=True):
+        dopo[t] = {k: prossimi[k] for k in CHIAVI if D[t].get(k) is None and k in prossimi and prossimi[k][0] - t < 5400}
+        prossimi.update((k, (t, D[t][k])) for k in CHIAVI if D[t].get(k) is not None)
     ultimi, fuori = {}, {}
     for t in sorted(D):
         fuori[t] = dict(D[t])
@@ -110,7 +169,10 @@ def completa(D):
                 ultimi[k] = t, D[t][k]
             elif k in ultimi and t - ultimi[k][0] <= 5400:
                 u, v = ultimi[k]
-                if k[0] == "r":  # il sole si riporta all'altezza di adesso
+                if k in dopo[t] and dopo[t][k][0] - u <= 5400:
+                    z, w = dopo[t][k]
+                    v += (w - v) * (t - u) / (z - u)
+                elif k[0] == "r":  # il sole si riporta all'altezza di adesso
                     a, b = sole(t - 450)[0], sole(u - 450)[0]
                     v = v * min(3, max(a, 0) / max(b, .02))
                 fuori[t][k] = v
@@ -152,10 +214,11 @@ def righe(D, M):
         s = sole(t - 450)[0]
         v = [r[k] * f for k, f in M["vento"].items() if r.get(k) is not None]
         k = [r[n] / (1130 * s * math.exp(-.057 / s)) for n in ("r_mula", "r_rurb", "r_mart") if s > .13 and r.get(n) is not None]  # rispetto al sole a cielo sereno
-        fuori.append((t, *q, {"acqua": r["u_verg"] / 100 * vapore(r["t_verg"]) if "u_verg" in r and "t_verg" in r else None,
+        fuori.append((t, *q, {"grezzi": q, "acqua": r["u_verg"] / 100 * vapore(r["t_verg"]) if "u_verg" in r and "t_verg" in r else None,
                               "vento": sum(v) / len(v) if v else None, "mm": next((r[n] * 4 for n in ("p_sant", "p_verg") if r.get(n) is not None), None),
                               "sereno": sorted(k)[len(k) // 2] if k else None, "r": r}))
-    return fuori
+    c, p = (liscia({q[0]: q[i] for q in fuori}, M)[0] for i in (1, 2))
+    return [(q[0], c[q[0]], p[q[0]], q[3]) for q in fuori]
 
 
 def scarica(nome):
@@ -238,12 +301,12 @@ def main(uscita):
     oggi = [q for q in L if datetime.fromtimestamp(q[0], R).date() == datetime.fromtimestamp(t, R).date()]
     notte = "notte" if sole(t)[0] < 0 else "giorno"
     minima, massima = finora([(q[0], q[1], q[3]["r"]) for q in oggi], M)
-    fuori = []
+    fuori, poi = [], avanti(L, M)
     for n, luogo in ((1, "centro"), (2, "periferia")):
         T = L[-1][n]
-        fuori.append({"luogo": luogo, "stima": True, "t": t * 1000, "temp": round(T, 1), "err": M["errore"][luogo][notte],
+        fuori.append({"luogo": luogo, "stima": True, "t": t * 1000, "temp": round(T, 1), "err": M["errore"][luogo][notte], "avanti": poi[luogo],
                       "umid": None if x["acqua"] is None else round(min(100, 100 * x["acqua"] / vapore(T))), "vento": None if x["vento"] is None else round(x["vento"], 1),
-                      "min": round(minima if n == 1 else min(q[n] for q in oggi), 1), "max": round(massima if n == 1 else max(q[n] for q in oggi), 1),
+                      "min": round(minima if n == 1 else min(min(q[n], q[3]["grezzi"][1]) for q in oggi), 1), "max": round(massima if n == 1 else max(max(q[n], q[3]["grezzi"][1]) for q in oggi), 1),
                       "serie": [[q[0] * 1000, round(min(max(q[n], minima), massima) if n == 1 and q[0] >= oggi[0][0] else q[n], 1)] for q in L if q[0] > t - GIORNO]})
     try:
         B = leggi_centro.bollettini(uscita + ".boll")

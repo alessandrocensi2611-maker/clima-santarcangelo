@@ -17,11 +17,13 @@ jobs:
       group: sito
       cancel-in-progress: false
     outputs:
-      fine: ${{ steps.fine.outputs.s }}
+      inizio: ${{ steps.inizio.outputs.s }}
     environment:
       name: github-pages
       url: ${{ steps.online.outputs.page_url }}
     steps:
+      - id: inizio
+        run: echo "s=$(date +%s)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v6
       - id: pagine
         uses: actions/configure-pages@v6
@@ -50,13 +52,13 @@ jobs:
           retention-days: 1
       - id: online
         uses: actions/deploy-pages@v5
-      - id: fine
-        run: echo "s=$(date +%s)" >> "$GITHUB_OUTPUT"
 
-  # Gli orari qui sopra GitHub li salta spesso: ogni giro riuscito chiama il successivo. I minuti di attesa sono quelli
+  # Gli orari qui sopra GitHub li salta spesso: ogni giro chiama il successivo, anche se e' fallito (ma dopo quattro guasti
+  # di fila si aspetta uno degli orari). I minuti di attesa sono quelli
   # dell'ambiente "attesa" (Settings > Environments > attesa > Wait timer: 8): durante l'attesa nessuna macchina e' occupata.
   prossimo:
     needs: aggiorna
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     environment: attesa
@@ -66,11 +68,19 @@ jobs:
       - name: Chiama il giro successivo
         env:
           GH_TOKEN: ${{ github.token }}
-          FINE: ${{ needs.aggiorna.outputs.fine }}
+          INIZIO: ${{ needs.aggiorna.outputs.inizio }}
+          ESITO: ${{ needs.aggiorna.result }}
         run: |
-          if [ $(( $(date +%s) - FINE )) -lt 240 ]; then
+          if [ $(( $(date +%s) - ${INIZIO:-0} )) -lt 300 ]; then
             echo "::notice::Manca il Wait timer nell'ambiente attesa: non chiamo il giro successivo."
             exit 0
+          fi
+          if [ "$ESITO" != success ]; then
+            guasti=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/sito.yml/runs?per_page=6" --jq '[[.workflow_runs[] | select(.run_number < '"$GITHUB_RUN_NUMBER"' and .status == "completed")][:3][] | select(.conclusion == "failure")] | length')
+            if [ "$guasti" = 3 ]; then
+              echo "::warning::Quattro guasti di fila: aspetto il prossimo orario."
+              exit 0
+            fi
           fi
           recenti=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/sito.yml/runs?per_page=20" --jq '[.workflow_runs[] | select(.run_number > '"$GITHUB_RUN_NUMBER"' and (.status != "completed" or .conclusion == "success"))] | length')
           if [ "$recenti" != 0 ]; then

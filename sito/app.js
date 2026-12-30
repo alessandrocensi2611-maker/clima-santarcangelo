@@ -149,7 +149,7 @@ function annuale(){
  const k=$("me").value,u=IND[k][1],n=IND[k][2];serie(k,"sa");
  const t=C.tendenza[k];
  const pio=k.includes("pioggia"),g=G.at(-1);legenda("tl",k);
- $("tf2").textContent=[k==="media"&&"La media di ogni anno tiene conto di tutte le ore, di giorno e di notte.",pio?"La pioggia è misurata in paese dal 1990, prima è stimata.":"Le temperature sono stime, non misure.",g.d.endsWith("12-31")?"":C.annuale.anno.includes(g.y)?`Il ${g.y} è calcolato fino al ${+g.d.slice(8)} ${MESI[g.d.slice(5,7)-1]}.`:`Il ${g.y} comparirà a fine anno.`,!pio&&!/^(rec|opp)/.test(k)&&"Due anni vicini si possono confrontare anche quando i margini si sovrappongono: di solito l'errore li sposta dalla stessa parte."].filter(Boolean).join(" ");
+ $("tf2").textContent=[k==="media"&&"La media di ogni anno tiene conto di tutte le ore, di giorno e di notte.",pio?"La pioggia è misurata in paese dal 1990, prima è stimata.":"Le temperature sono stime, non misure.",g.d.endsWith("12-31")?"":C.annuale.anno.includes(g.y)?`Il ${g.y} è calcolato fino al ${+g.d.slice(8)} ${MESI[g.d.slice(5,7)-1]}.`:`Il ${g.y} comparirà a fine anno.`,!pio&&!/^(rec|opp|notti20|gelo|tmin)/.test(k)&&"Due anni vicini si possono confrontare anche quando i margini si sovrappongono: di solito l'errore li sposta dalla stessa parte."].filter(Boolean).join(" ");
  $("tx").textContent=t?(()=>{const m=n?2:Math.abs(t[1])<1?1:0,i=`(tra ${seg(t[0],m)} e ${seg(t[2],m)})`;return t[0]*t[2]>0?`Dal 1980: ${seg(t[1],m)} ${u} ogni dieci anni ${i}.`:`Dal 1980: ${seg(t[1],m)} ${u} ogni dieci anni ${i}. La tendenza però non è certa.`})():"Dipende da un solo giorno all'anno: varia troppo per indicare una tendenza.";
 }
 // parte dell'anno misurata a Santarcangelo, per la temperatura o la pioggia

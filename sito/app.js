@@ -86,7 +86,7 @@ function conAnni(A,N){
  for(const y of new Set(N.map(r=>r.y))){
   const R=N.filter(r=>r.y===y),n0=G.filter(r=>r.y===y&&r.d<=C.fine).length;let i=B.anno.indexOf(y);const nuovo=i<0;
   if(nuovo){if(R.length<360)continue;i=B.anno.push(y)-1;for(const k in B)if(k!=="anno")B[k][i]=[0,0,0]}
-  for(const[k,f]of[["media",r=>(r.n+r.x)/2+C.off[+r.d.slice(5,7)-1]],["tmax",r=>r.x],["tmin",r=>r.n]])agg(k,i,q=>(q*n0+som(R,f))/(n0+R.length));
+  for(const[k,f]of[["media",r=>r.m],["tmax",r=>r.x],["tmin",r=>r.n]])agg(k,i,q=>(q*n0+som(R,f))/(n0+R.length));
   for(const[k,f]of[["g30",r=>r.x>=30],["g35",r=>r.x>=35],["notti20",r=>r.n>=20],["gelo",r=>r.n<0],["ghiaccio",r=>r.x<0],["pioggia",r=>r.p||0],["gpioggia",r=>r.p>=1]])agg(k,i,q=>q+som(R,f));
   const est=(k,l,v,s)=>{const e=[-1,0,1].map(z=>l.reduce((a,r)=>{const t=r[v]+z*Z*(v==="p"?0:r["s"+v]);return a==null||s*(t-a)>0?t:a},null));B[k][i]=nuovo||!B[k][i]?e:B[k][i].map((q,j)=>s*(e[j]-q)>0?e[j]:q)};
   est("rec_tmax",R,"x",1);est("opp_tmin",R,"n",1);est("rec_pioggia",R,"p",1);
@@ -143,10 +143,13 @@ function mese(r){
 }
 
 const IND={media:["Temperatura media annua","°C",1,"grey"],tmax:["Media delle massime","°C",1,"hot"],tmin:["Media delle minime","°C",1,"cold"],g30:["Giorni con almeno 30 °C","giorni",0,"hot"],g35:["Giorni con almeno 35 °C","giorni",0,"hot"],notti20:["Notti tropicali (minima di almeno 20 °C)","notti",0,"hot"],gelo:["Giorni di gelo (minima sotto 0 °C)","giorni",0,"cold"],ghiaccio:["Giorni di ghiaccio (massima sotto 0 °C)","giorni",0,"cold"],pioggia:["Pioggia dell'anno","mm",0,"rain"],gpioggia:["Giorni con almeno 1 mm di pioggia","giorni",0,"rain"],rec_tmax:["Massima più alta dell'anno","°C",1,"hot"],rec_tmin:["Minima più bassa dell'inverno","°C",1,"cold"],opp_tmax:["Massima più bassa dell'inverno","°C",1,"cold"],opp_tmin:["Minima più alta dell'anno","°C",1,"hot"],rec_pioggia:["Giorno più piovoso dell'anno","mm",0,"rain"]};
+function legenda(dove,k){const c=`var(--${IND[k][3]})`,pio=k.includes("pioggia"),v=(t,...q)=>{const e=nodo("span",null,"seg"),s=el("svg",{viewBox:"0 0 26 24","aria-hidden":"true"});s.append(...q);e.append(s,t);return e},pt=(x,p)=>el("circle",{cx:x,cy:12,r:4.5,fill:p?c:"var(--bg)",stroke:c,"stroke-width":1.7});
+ $(dove).replaceChildren(...(pio?[v("un anno misurato",pt(13,1)),v("un anno stimato",pt(13))]:[v("un anno",pt(13))]),v("margine di errore: 9 volte su 10 il valore vero è lì dentro",el("path",{d:"M13 2V22",stroke:c,"stroke-width":4,opacity:.35})),v("l'andamento, cioè la media di 11 anni",el("path",{d:"M2 17C9 17 12 7 24 7",fill:"none",stroke:c,"stroke-width":2.5})))}
 function annuale(){
  const k=$("me").value,u=IND[k][1],n=IND[k][2];serie(k,"sa");
  const t=C.tendenza[k];
- const T1=["media","tmax","tmin","g30","g35","notti20","gelo","ghiaccio","rec_tmax","rec_tmin","opp_tmax","opp_tmin"].includes(k);$("tf2").textContent=(T1?"":"I punti pieni sono gli anni misurati, i vuoti quelli stimati. ")+(u=>u.d.endsWith("12-31")?"":C.annuale.anno.includes(u.y)?`Il ${u.y} arriva al ${+u.d.slice(8)} ${MESI[u.d.slice(5,7)-1]}. `:`Il ${u.y} entrerà nel grafico a fine anno. `)(G.at(-1))+(T1?"Le temperature sono tutte stime.":"A Santarcangelo la pioggia è misurata dal 1990.");
+ const pio=k.includes("pioggia"),g=G.at(-1);legenda("tl",k);
+ $("tf2").textContent=[k==="media"&&"La media di ogni anno tiene conto di tutte le ore, di giorno e di notte.",pio?"La pioggia è misurata in paese dal 1990, prima è stimata.":"Le temperature sono stime, non misure.",g.d.endsWith("12-31")?"":C.annuale.anno.includes(g.y)?`Il ${g.y} è calcolato fino al ${+g.d.slice(8)} ${MESI[g.d.slice(5,7)-1]}.`:`Il ${g.y} comparirà a fine anno.`,!pio&&!/^(rec|opp)/.test(k)&&"Due anni vicini si possono confrontare anche quando i margini si sovrappongono: di solito l'errore li sposta dalla stessa parte."].filter(Boolean).join(" ");
  $("tx").textContent=t?(()=>{const m=n?2:Math.abs(t[1])<1?1:0,i=`(tra ${seg(t[0],m)} e ${seg(t[2],m)})`;return t[0]*t[2]>0?`Dal 1980: ${seg(t[1],m)} ${u} ogni dieci anni ${i}.`:`Dal 1980: ${seg(t[1],m)} ${u} ogni dieci anni ${i}. La tendenza però non è certa.`})():"Dipende da un solo giorno all'anno: varia troppo per indicare una tendenza.";
 }
 // parte dell'anno misurata a Santarcangelo, per la temperatura o la pioggia
@@ -276,7 +279,7 @@ const dettoTempo=c=>!c?"":c.tuono?"Temporale":c.mm>0?(c.neve?"Neve":"Pioggia")+(
 const ACCESE=[.34,.18,.1,.07,.07,.12,.34,.55,.55,.5,.5,.5,.5,.5,.5,.5,.6,.72,.82,.88,.88,.84,.72,.52,.34];
 function luce(ms){const h=altezzaSole(ms),c=tempoA(ms)||{nubi:.2,mm:0,neve:0,vis:1e4,nebbia:0,tuono:false},r=Math.PI/180,o=oraIt(ms).split(":"),k=+o[0]+o[1]/60,i=Math.floor(k),az=azimutSole(ms)/r;
  $("fn").style.opacity=cl((.03-h)/.13,0,1);$("fl").style.opacity=cl(1-Math.abs(h-.06)/.16,0,1);
- scena.metti({...c,h,vento:LETTE.centro?.vento||4,accese:ACCESE[i]+(ACCESE[i+1]-ACCESE[i])*(k-i),sx:cl(960+(az-175)*16,-900,2900),sy:1035-Math.asin(h)/r*16})}
+ document.querySelector(".man").classList.toggle("nev",c.neve>0&&c.mm>0&&h>.05);scena.metti({...c,h,vento:LETTE.centro?.vento||4,accese:ACCESE[i]+(ACCESE[i+1]-ACCESE[i])*(k-i),sx:cl(960+(az-175)*16,-900,2900),sy:1035-Math.asin(h)/r*16})}
 function periodo(){ // giorni 1991-2020 entro una settimana da oggi
  const md=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome"}).format(new Date(ora?.t||Date.now())).slice(5);if(vicMd!==md&&G.length){const j=doy("2000-"+md);vicini=G.filter(r=>Math.min((r.j-j+366)%366,(j-r.j+366)%366)<=7);vicMd=md}return[md,vicini||[]]}
 function racconto(t){
@@ -316,13 +319,9 @@ function giorniPe(){}
 // previsioni: un riquadro ogni 3 ore per le prossime 24
 let PREV=null;
 const PAROLE={sole:"Sereno",poco:"Poco nuvoloso",nubi:"Nuvoloso",nebbia:"Nebbia",coperto:"Coperto",tuono:"Temporali",neve:"Neve",misto:"Pioggia e neve",pioggia:"Pioggia"};
-function simbolo(k,di){const s=el("svg",{viewBox:"0 0 64 56","aria-hidden":"true"}),nu=(x,y,z,c)=>el("path",{d:"M12 34a9 9 0 0 1 2-17.8A14 14 0 0 1 41 13a11 11 0 0 1 9 21z",transform:`translate(${x} ${y}) scale(${z})`,fill:c,stroke:"#2a2622","stroke-width":1.6/z,"stroke-linejoin":"round"});
- const astro=(x,y,r)=>{if(di){for(let i=0;i<12;i++)s.append(el("path",{d:`M0 ${-r-3}V${-r-(i%2?6:9)}`,transform:`translate(${x} ${y}) rotate(${i*30})`,stroke:"#c5402b","stroke-width":2.4,"stroke-linecap":"round"}));s.append(el("circle",{cx:x,cy:y,r,fill:"#e2a336",stroke:"#2a2622","stroke-width":1.6}))}else s.append(el("path",{d:`M${x+r*.35} ${y-r}a${r} ${r} 0 1 0 ${r*.75} ${r*1.35}a${r*.85} ${r*.85} 0 0 1 ${-r*.75} ${-r*1.35}z`,fill:"#f0d58c",stroke:"#2a2622","stroke-width":1.6,"stroke-linejoin":"round"}))};
- if(k==="sole")astro(32,28,di?13:17);else if(k==="poco"){astro(40,18,di?9:12);s.append(nu(4,16,.9,"#fffaf0"))}else if(k==="nubi"){astro(46,14,di?7:9);s.append(nu(16,4,.75,"#d8cdb2"),nu(2,14,1,"#f3e9d2"))}
- else if(k==="nebbia"){for(let i=0;i<5;i++)s.append(el("path",{d:`M${10+(i%2)*6} ${12+i*8}q8 -5 16 0t16 0t${8-(i%2)*4} 0`,fill:"none",stroke:"#5f6f73","stroke-width":3.4,"stroke-linecap":"round"}))}
- else{s.append(nu(16,0,.72,"#aeb4ae"),nu(4,4,1,k==="coperto"?"#cfcab8":"#b9beb8"));const g=x=>el("path",{d:`M${x} 43l-3 8`,stroke:"#1d7274","stroke-width":2.8,"stroke-linecap":"round"}),f=x=>{const q=el("g",{transform:`translate(${x} 48)`,stroke:"#1f5a86","stroke-width":1.8,"stroke-linecap":"round"});for(const a of[0,60,120])q.append(el("path",{d:"M-4 0H4",transform:`rotate(${a})`}));return q};
-  if(k==="pioggia")s.append(g(20),g(32),g(44));if(k==="neve")s.append(f(18),f(32),f(46));if(k==="misto")s.append(g(20),f(32),g(46));if(k==="tuono")s.append(g(18),el("path",{d:"M35 35l-8 11h6l-3 10 11-14h-7l5-7z",fill:"#e2a336",stroke:"#2a2622","stroke-width":1.3,"stroke-linejoin":"round"}),g(50))}
- return s}
+// Quadretti a olio (strumenti/dipinti.py): in foto/quadri.webp una colonna per tempo, giorno sopra e notte sotto.
+const QUADRI=["sole","poco","nubi","coperto","nebbia","pioggia","tuono","neve","misto"];
+function simbolo(k,di){const s=nodo("span"),q=nodo("i");s.className="qd";s.setAttribute("aria-hidden","true");q.style.backgroundPosition=`${QUADRI.indexOf(k)*12.5}% ${di?0:100}%`;s.append(q);return s}
 function previsioni(q){if(q){if(!Array.isArray(q.ore)||PREV?.t>=q.t)return;PREV=q}
  const n=Date.now(),oggi=dataIt(n);let u=n;while(dataIt(u)===oggi)u+=36e5;const doma=dataIt(u),giorno=o=>dataIt(o.t-1);
  const L=(PREV?.ore||[]).filter(o=>o&&[o.t,o.temp].every(Number.isFinite)&&PAROLE[o.tipo]&&o.t>n&&(giorno(o)===oggi||giorno(o)===doma));$("prev").hidden=L.length<4;if(L.length<4)return;
@@ -369,7 +368,7 @@ function freddo(){
  const r=R[F.giorni.indexOf("1985-01-12")];$("gx").textContent=`All'aeroporto di Rimini si arrivò a −17 °C, a quello di Forlì a −19. Nelle altre stazioni vicine, in quelle notti, le minime furono fra −9 e −16. In centro, nella notte del 12 gennaio, stimiamo ${f1(r.n)} °C. Gli aeroporti sono in aperta pianura, dove con neve e cielo sereno l'aria gelida ristagna. Nelle campagne intorno a Santarcangelo può aver fatto quasi altrettanto freddo, ma non ci sono misure pubbliche.`}
 // record: un gruppo alla volta, scelto con le icone
 let gruppo="mesi";
-function quali(k){gruppo=k;document.querySelectorAll('main[data-v="record"] [data-r]').forEach(e=>e.tagName==="BUTTON"?e.setAttribute("aria-pressed",e.dataset.r===k):e.hidden=e.dataset.r!==k);tip();({mesi,anno(){estremi();freddo()},opposti(){estremi();serie("opp_tmax","sb");serie("opp_tmin","sc")}})[k]()}
+function quali(k){gruppo=k;document.querySelectorAll('main[data-v="record"] [data-r]').forEach(e=>e.tagName==="BUTTON"?e.setAttribute("aria-pressed",e.dataset.r===k):e.hidden=e.dataset.r!==k);tip();({mesi,anno(){estremi();freddo()},opposti(){estremi();serie("opp_tmax","sb");serie("opp_tmin","sc");legenda("ol","opp_tmax")}})[k]()}
 $("ri").onclick=e=>{const b=e.target.closest("button");if(b&&pronta())quali(b.dataset.r)};
 // pagine: una alla volta, scelte dal # dell'indirizzo; una data apre l'archivio
 const PAGINE={oggi:()=>{if(C)casa()},archivio:()=>{mappa();giorno(sel,false)},climi:()=>{trentenni();mensile();confronto()},tendenze:annuale,record:()=>quali(gruppo),pioggia:acqua,contatti:()=>{}};let pagina="oggi";

@@ -281,7 +281,7 @@ function racconto(t){
  const anno=A>=30&&B>=30?`In un anno sono circa ${f1(B/30,0)} giorni.`:A+B>0?`È raro in tutto l'anno. In trent'anni: ${gg(B)} nel ${T.periodo}.`:G.some(ok)?"È successo pochissime volte dal 1940.":"Dal 1940 non è mai successo in nessun mese.";
  return[caldo?`Da ${f1(t,0)}° in su`:`Da ${f1(t,0)}° in giù`,qui+"\n"+anno];
 }
-const NOTA=q=>`È una stima, non una misura diretta. Ogni quarto d'ora si parte dalla temperatura di Vergiano e la si corregge con altre otto stazioni ARPAE dei dintorni, l'ora, la stagione, il vento, l'umidità e il sole.\nLe correzioni sono ricavate ${q.luogo==="centro"?"da quasi due anni di misure in centro":"dalle misure di una stazione amatoriale a est del paese, da aprile a dicembre 2026"}.\n9 volte su 10 l'errore è entro ${f1(q.err)}°. Nelle notti peggiori può superare i 2°. Anche minima e massima sono stimate.`;
+const NOTA=q=>`È una stima, non una misura diretta. Ogni quarto d'ora si parte dalla temperatura di Vergiano e la si corregge con altre otto stazioni ARPAE dei dintorni, l'ora, la stagione, il vento, l'umidità e il sole.\nLe correzioni sono ricavate ${q.luogo==="centro"?"da quasi due anni di misure in centro":"dalle misure di una stazione amatoriale a est del paese, da aprile a dicembre 2026"}.\n9 volte su 10 l'errore è entro ${f1(q.err)}°. Nelle notti peggiori può superare i 2°. Anche minima e massima sono stimate.\nLa temperatura percepita è calcolata da umidità e vento, all'ombra.`;
 function mostraOra(){
  if(!ora)return;ter??=termometro();const q=ora,n=(v,u)=>Number.isFinite(v)?f1(v,v%1?1:0)+u:"–",a=percepita(q),p=passato!=null?q.serie[passato]:null,t=esplora??p?.[1]??q.temp,R=esplora!=null?racconto(esplora):null;
  $("lu").hidden=!LETTE.periferia||!LETTE.centro;$("lu").replaceChildren(...Object.keys(LUOGHI).filter(k=>LETTE[k]).map(k=>{const b=nodo("button",LUOGHI[k]);b.append(nodo("b",f1(LETTE[k].temp)+"°"));b.setAttribute("aria-pressed",k===luogo);b.onclick=()=>{scelto=true;luogo=k;ora=LETTE[k];torna();$("lu").querySelector("[aria-pressed=true]").focus()};return b}));
@@ -291,7 +291,9 @@ function mostraOra(){
  if(esplora!=null)$("racc").textContent=R[1];
  ter.metti(t,esplora!=null||p);ter.segni(q.min,q.max);ter.dice(t,`${f1(t)} gradi`);luce(p?p[0]:Date.now());curva();
  if(!G.length)return;const[md,V]=periodo(),L=G.filter(r=>r.d.endsWith(md)),N=V.filter(r=>r.y>=1991&&r.y<=2020),m=k=>N.reduce((a,r)=>a+r[k],0)/N.length,X=L.reduce((a,r)=>r.x>a.x?r:a),I=L.reduce((a,r)=>r.n<a.n?r:a);
- $("ogp").textContent=`Di solito in questi giorni si va da ${f1(m("n"))} a ${f1(m("x"))} °C (media 1991-2020). I record del ${+md.slice(3)} ${MESI[md.slice(0,2)-1]}: ${f1(X.x)} °C nel ${X.y} e ${f1(I.n)} °C nel ${I.y}. La temperatura percepita è una stima all'ombra, da umidità e vento.`;
+ $("data").hidden=false;$("not").textContent=`Il ${+md.slice(3)} ${MESI[md.slice(0,2)-1]}: medie e record`;
+ const v=(b,t,i)=>{const e=nodo("div");e.append(nodo("b",b),nodo("span",t),nodo("i",i));return e};
+ $("nop").replaceChildren(v(f1(m("n"))+"°","minima media","in questi giorni"),v(f1(m("x"))+"°","massima media","in questi giorni"),v(f1(I.n)+"°","la più bassa in questa data",`nel ${I.y}`),v(f1(X.x)+"°","la più alta in questa data",`nel ${X.y}`));
 }
 // ultime 24 ore: scorrendo la curva cambiano termometro e luce della foto
 function curva(){

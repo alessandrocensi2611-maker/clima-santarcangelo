@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="it" data-sito="pubblico"><head><meta charset="utf-8">
+<title>Clima di Santarcangelo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.web3forms.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Temperatura e cielo in diretta, previsioni e tutto il clima di Santarcangelo di Romagna giorno per giorno dal 1940: medie, tendenze, record, pioggia e siccità.">
+<meta property="og:title" content="Clima di Santarcangelo di Romagna"><meta property="og:description" content="Temperatura e cielo in diretta, previsioni e tutto il clima di Santarcangelo di Romagna giorno per giorno dal 1940: medie, tendenze, record, pioggia e siccità."><meta property="og:type" content="website"><meta property="og:locale" content="it_IT"><meta property="og:image" content="INDIRIZZO/foto/santarcangelo.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icona.svg" type="image/svg+xml"><style>@font-face{font-family:"Abril Fatface";font-display:swap;src:url(caratteri/abril.woff2) format("woff2")}@font-face{font-family:Jost;font-weight:400 700;font-display:swap;src:url(caratteri/jost.woff2) format("woff2")}</style>
+<style>
+:root{color-scheme:light;--bg:#f3e6c6;--ink:#2a2622;--mut:#5f5442;--line:#c4ad7f;--pan:#e9d7ac;--lat:#fbf3dd;--pet:#17494d;--pom:#c5402b;--ocra:#e2a336;
+--hot:#b83a22;--cold:#1f5a86;--rain:#1d7274;--grey:#5a5146;
+--grana:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .24 0 0 0 0 .1 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.38'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}[hidden]{display:none!important}
+body{margin:0;background:var(--grana) var(--bg);color:var(--ink);font:17px/1.5 Jost,Futura,"Century Gothic",sans-serif;overflow-x:clip}
+.b{padding:clamp(28px,4vw,56px) max(4vw,16px)}.b>*{max-width:1240px;margin-inline:auto}
+main>section:nth-of-type(even){background:var(--grana) var(--pan);box-shadow:inset 0 14px 16px -14px #4a301380,inset 0 -14px 16px -14px #4a301366,inset 0 1px 0 #a88a55,inset 0 -1px 0 #fff6dc}
+h1,h2{text-shadow:0 1px 0 #fff8e2;font-family:"Abril Fatface",Didot,"Bodoni MT",serif;font-weight:400;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:0 auto 14px}h2{font-size:clamp(27px,3.4vw,38px);line-height:1.1;margin:0 auto 10px}
+h3{font-size:19px;margin:0 0 4px;font-weight:700;line-height:1.25}p{margin:0 0 12px;max-width:70ch}.b>p{max-width:1240px}.b>p>span{display:block;max-width:72ch}
+.m{color:var(--mut);font-size:15px}a{color:inherit;text-underline-offset:3px}
+.sup{position:sticky;top:0;z-index:5;background:var(--grana) var(--pet);color:#fbf3dd;border-bottom:1px solid #0d2f32;box-shadow:inset 0 1px 0 #4d8287,inset 0 -5px 0 var(--ocra),inset 0 -6px 0 #0d2f32,0 5px 12px #0007;padding-bottom:5px}
+nav{position:relative;display:flex;gap:2px;overflow-x:auto;padding:0 max(4vw,16px);max-width:calc(1240px + 8vw);margin:auto;scrollbar-width:none}
+nav a{flex:none;padding:13px 12px;text-decoration:none;font-weight:600}nav a:first-child{padding-left:0}nav a:hover{text-decoration:underline}nav a[aria-current]{color:#f6c866;background:linear-gradient(#0d2f32,#174a4e);box-shadow:inset 0 3px 6px #0009}
+button,select,input{font:inherit;font-size:16px;min-height:44px;border:1.5px solid var(--ink);background:var(--lat);color:var(--ink);border-radius:7px;padding:6px 12px}
+button{cursor:pointer;font-weight:500;border-color:#8a6b3a;background-image:linear-gradient(#fffdf4,#ead9b0);box-shadow:inset 0 1px 0 #fff,0 3px 0 #a98a55,0 5px 7px #4a301355;text-shadow:0 1px 0 #fff}button:active{translate:0 3px;box-shadow:inset 0 2px 4px #4a301366}button[aria-pressed=true]{background:linear-gradient(#123c40,#1f5a5f);color:#fbf3dd;border-color:#0d2f32;translate:0 2px;box-shadow:inset 0 3px 6px #0009,0 1px 0 #fff8;text-shadow:0 -1px 0 #0008}select,input{box-shadow:inset 0 2px 4px #4a301340}
+:focus-visible{outline:3px solid var(--pom);outline-offset:2px}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+/* prima pagina */
+.man{position:relative;overflow:hidden;background:#2f6f78;border-bottom:5px double var(--mut)}.foto,.foto i,.foto img{position:absolute;inset:0}.foto{isolation:isolate}.foto canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.foto.viva>:not(canvas){display:none}.foto img:not([src]){visibility:hidden}.foto img{width:100%;height:100%;object-fit:cover;object-position:12% 100%;filter:sepia(.28) saturate(.85) contrast(1.04)}#fn,#fl{opacity:0;transition:opacity .5s;mix-blend-mode:multiply}#fn{background:linear-gradient(#22315c,#3f5588 55%,#6d80ae 74%,#5d6f96)}#fl{background:linear-gradient(#8f8aa8,#e0a58c 55%,#f0a468 72%,#a8785c)}.cred{position:absolute;z-index:1;left:max(4vw,16px);bottom:10px;margin:0;color:#fff3d6;font-size:13px;text-shadow:0 1px 3px #000,0 0 6px #000}
+.man::after{content:"";position:absolute;inset:0;background:var(--grana);mix-blend-mode:multiply;opacity:.35;pointer-events:none}
+.man::before{content:"";position:absolute;z-index:1;inset:0 auto auto 0;width:100%;height:360px;pointer-events:none;background:linear-gradient(#12384ecc,#12384ea0 30%,#12384e5c 55%,#12384e24 76%,#12384e0a 90%,#12384e00)}.tit{position:relative;z-index:1;pointer-events:none;max-width:1240px;margin:auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 0;color:#fff3d6}.tit h1{font-size:clamp(38px,6.6vw,84px);line-height:.95;margin:0;text-shadow:0 1px 0 #d9c08c,0 2px 0 #c9ab72,0 3px 0 #a98a55,0 4px 0 #17494d,0 5px 0 #143f43,0 9px 14px #0009}.tit p{font-size:clamp(17px,2vw,22px);font-weight:600;margin:14px 0 0;text-shadow:0 1px 3px #000b}
+.lu{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.lu button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%}.lu b{font:400 24px/1.2 "Abril Fatface",Didot,serif}
+.str{position:relative;z-index:1;width:min(470px,calc(100% - 2*max(4vw,16px)));margin:clamp(16px,2vw,26px) 0 34px max(4vw,calc((100% - 1240px)/2 + max(0px,4vw)));display:grid;grid-template-columns:128px minmax(0,1fr);gap:0 20px;padding:18px 20px 14px;border-radius:16px;background:var(--grana) #f7ecd0;border:1px solid #8a6b3a;box-shadow:inset 0 2px 1px #fffaf0,inset 0 -3px 3px #b99a6280,0 0 0 7px #6e4526,0 0 0 8px #3c2413,inset 0 0 26px #b9935a55,0 22px 34px #0009,0 5px 8px #0007}
+.str::before{content:"";position:absolute;inset:-7px;border-radius:22px;pointer-events:none;box-shadow:inset 1px 2px 1px #c98f5c,inset -1px -2px 2px #2c1708}
+#ter svg{touch-action:none;cursor:ns-resize;display:block;width:128px;border-radius:12px}.let{align-self:center}.let h2{font-size:23px;color:var(--pet);margin:0}.let b{display:block;font:400 clamp(58px,8vw,84px)/1 "Abril Fatface",Didot,serif;white-space:nowrap;text-shadow:0 1px 0 #fff,0 2px 2px #7a5a3055}.pe{font-size:20px;font-weight:600;line-height:1.2;margin:6px 0 8px}#temp{color:var(--pom);margin-bottom:0}.de{font-size:15px;line-height:1.4;margin:0;white-space:pre-line}.ra{font-size:16px;line-height:1.35;margin:0 0 10px;white-space:pre-line}
+.gio{grid-column:1/-1;margin-top:12px;border-top:1px solid #b99a62;padding-top:8px}#cur{touch-action:pan-y;cursor:ew-resize}#cud{margin:2px 0 0}
+@media(min-width:1000px){.man{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:0 40px;padding:0 max(4vw,calc((100% - 1240px)/2 + 8px))}.tit{margin:0;padding:clamp(18px,3vw,36px) 0 0}.str{width:auto;margin:34px 0 40px}}
+@media(max-width:999px){.foto{bottom:auto;height:374px}.str{margin:226px auto 28px}.cred{top:322px;bottom:auto}}
+@media(max-width:760px){.man{background:#17494d}.man::before{height:230px}.str{grid-template-columns:104px minmax(0,1fr);gap:0 16px;padding:14px}#ter svg{width:104px}.lu{gap:8px}.lu b{font-size:21px}}
+#pv{list-style:none;padding:0;margin:14px auto 14px;display:grid;grid-template-columns:repeat(8,1fr);gap:10px}#pv li{margin:0;padding:12px 10px;text-align:center;border-radius:10px;background:var(--grana) var(--lat);border:1px solid #a98a55;box-shadow:inset 0 1px 0 #fff,0 3px 0 #a98a55,0 8px 14px #4a301333}#pv h3{display:flex;justify-content:center;align-items:baseline;gap:6px;color:var(--pet)}#pv small{font-size:14px;font-weight:500;color:var(--mut)}#pv svg{width:64px;margin:4px auto}#pv b{display:block;font:400 34px/1.1 "Abril Fatface",Didot,serif}#pv span{display:block;font-size:14px;line-height:1.35;color:var(--mut)}#pv b+span{color:var(--ink);font-weight:600;font-size:15px}
+@media(max-width:1100px){#pv{grid-template-columns:repeat(4,1fr)}}@media(max-width:560px){#pv{grid-template-columns:1fr;gap:8px}#pv li{display:grid;grid-template-columns:62px 50px 52px 1fr;gap:0 8px;align-items:center;text-align:left;padding:8px 12px}#pv h3{display:block;margin:0;grid-row:1/5}#pv small{display:block}#pv svg{width:50px;margin:0;grid-row:1/5}#pv b{grid-row:1/5;font-size:30px;text-align:center}#pv span{grid-column:4}}
+#cf{display:grid;gap:18px;max-width:620px;margin:0}#cf label{font-weight:600;display:grid;gap:6px}#cf input,#cf textarea{width:100%;font:inherit;border:1.5px solid var(--ink);background:var(--lat);color:var(--ink);border-radius:7px;padding:10px 12px;box-shadow:inset 0 2px 4px #4a301340}#cf textarea{min-height:150px;resize:vertical}#cn{margin:-12px 0 0}#cs{margin:0;font-weight:600;min-height:1.5em}#cs[data-k=no]{color:var(--hot)}#cs[data-k=si]{color:var(--rain)}#cf button{justify-self:start;padding-inline:26px}#pol{list-style:none;padding:0}#pol li{border-top:1px solid var(--line);padding:10px 0;margin:0}#pol small{color:var(--mut);margin-left:10px;font-size:14px}#pol span{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.cor{padding:9px;border-radius:7px;background:linear-gradient(160deg,#8a5a34,#5b371d 55%,#6e4526);box-shadow:inset 1px 1px 1px #d6a06e,inset -1px -1px 2px #1f0f05,0 10px 18px #4a30134d,0 2px 4px #0005;position:relative}.cor::after{content:"";position:absolute;inset:9px;pointer-events:none;box-shadow:inset 0 5px 9px #0009,inset 0 0 3px #000a;background:linear-gradient(115deg,#fff3 0,#fff1 22%,#fff0 23%)}
+.fo{background:var(--grana) var(--lat);padding:18px 20px;border-radius:4px;box-shadow:0 1px 0 #fff inset,0 1px 2px #5a3d1759,0 10px 22px #5a3d1740}
+.tre3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px}.tre3>div{border-top:3px solid var(--pet);padding-top:12px}.tre3 p{margin:0 0 10px}
+.tre3 h2{font-size:26px}
+#stri{display:block;width:100%;height:170px}#sty{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);padding:4px 0 18px}
+.pd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:18px 28px;margin:8px auto 0}.pd b{display:block;font:400 clamp(30px,3.6vw,44px)/1.05 "Abril Fatface",serif;white-space:nowrap}.pd span{display:block;font-size:15px}.pd i{font-style:normal;color:var(--mut);font-size:15px}
+.ko{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px 48px;align-items:center}.ko .sg{font:400 clamp(64px,10vw,120px)/.9 "Abril Fatface",serif;color:var(--pom)}
+.ind{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 36px}.ind a{display:block;text-decoration:none;border-bottom:1px solid var(--mut);padding:14px 0}.ind b{display:block;font:400 23px/1.2 "Abril Fatface",serif;color:var(--pet)}.ind a:hover b{text-decoration:underline}
+#mappa{display:block;width:100%;cursor:crosshair;touch-action:pan-y}#mw{position:relative;border-block:9px solid #6e4526;border-image:linear-gradient(#a06a3d,#5b371d) 1;box-shadow:0 8px 16px #4a30134d}#mw::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 6px 10px #0009,inset 0 -2px 6px #0006}#my span{position:absolute;left:4px;font-size:13px;font-weight:700;background:#fbf3dde0;padding:0 4px;line-height:17px;border-radius:2px;pointer-events:none}
+#mm{display:flex;font-size:14px;color:var(--mut);padding-top:4px}#mm span{flex:1;text-align:center}
+.leg{font-size:14px;max-width:560px!important;margin-left:0!important}@media(min-width:1310px){.leg{margin-left:calc((100% - 1240px)/2)!important}}.leg i{display:block;height:16px;border:1.5px solid var(--ink)}.leg div{display:flex;justify-content:space-between;padding-top:2px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:18px 28px}
+.k b{display:block;font:400 clamp(28px,3.4vw,42px)/1.1 "Abril Fatface",serif}.k span{font-size:15px;color:var(--mut);display:block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:32px}
+svg{display:block;width:100%;overflow:visible;user-select:none;-webkit-user-select:none}svg text{fill:var(--mut);font-size:14px;font-family:inherit}.ax{stroke:var(--line)}
+table{border-collapse:collapse;width:100%;background:#fbf3dd99;box-shadow:0 1px 2px #5a3d1759,0 8px 16px #5a3d172e;font-size:16px;font-variant-numeric:tabular-nums;border-bottom:3px double var(--ink)}th,td{text-align:right;padding:8px;border-bottom:1px solid var(--line)}thead th{background:linear-gradient(#215c61,#123f43);text-shadow:0 1px 1px #0008;color:#fbf3dd;font-weight:600;vertical-align:bottom;border:0}th:first-child,td:first-child{text-align:left}
+td small{display:block;color:var(--mut);font-size:14px;white-space:nowrap}
+@media(min-width:601px){td:nth-child(2),td:nth-child(3){white-space:nowrap}}.scroll{overflow-x:auto}.tre{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:#fbf3dd;padding:7px 10px;border-radius:3px;font-size:15px;line-height:1.35;max-width:250px;display:none;white-space:pre-line}
+.h td{border:2px solid var(--bg);text-align:center;font-weight:600}.h td:first-child{text-align:left;font-weight:500}
+.bar{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;padding:5px 0;font-size:16px}.bar i{display:block;height:16px;background:linear-gradient(#4d8a8f,var(--pet) 60%,#0d2f32);border-radius:0 8px 8px 0}.bar b{text-align:right;white-space:nowrap}
+details{border-top:1px solid var(--mut);padding:4px 0}summary{cursor:pointer;padding:10px 0;font-weight:700;min-height:44px}
+ul{padding-left:20px;margin:0;max-width:74ch}li{margin-bottom:9px}
+footer p>*{display:inline!important}footer{background:var(--grana) var(--pet);color:#fbf3dd;font-size:15px}
+@media(max-width:600px){table{font-size:15px}th,td{padding:7px 5px}.bar{grid-template-columns:112px 1fr 56px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:10em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:9.5em;margin-inline-start:-10em;color:var(--mut)}.stack td:first-child{padding:0;font-weight:700}.stack td:first-child::before{display:none}.stack td small{display:block;white-space:normal}}
+</style></head><body>
+<div class="sup"><nav aria-label="Pagine"><a href="#oggi">Oggi</a><a href="#archivio">Archivio</a><a href="#climi">Clima</a><a href="#tendenze">Tendenze</a><a href="#record">Record</a><a href="#pioggia">Pioggia e siccità</a><a href="#contatti">Contattaci</a></nav></div>
+<p id="car" class="m" style="padding:10px max(4vw,16px);margin:0" role="status">Caricamento dei dati…</p>
+<main data-v="oggi">
+<header class="man"><div class="foto" role="img" aria-label="Veduta di Santarcangelo di Romagna con il Campanone e la Rocca"><img id="fr" alt=""><i id="fl"></i><i id="fn"></i></div>
+<p class="cred"><a href="https://commons.wikimedia.org/wiki/File:Panorama_di_Santarcangelo_di_Romagna.jpg">Foto di Toni Pecoraro</a>, ritoccata</p>
+<div class="tit"><h1>Santarcangelo<br>di Romagna</h1><p>Osservatorio del clima, dal 1940 a oggi</p></div>
+<section class="str" aria-label="Temperatura attuale"><div class="lu" id="lu" role="group" aria-label="Stazione"></div><div id="ter"></div>
+<div class="let"><h2 id="quando">Adesso in centro</h2><b id="gradi">–</b><p class="pe" id="temp" hidden></p><p class="pe" id="perc"></p><p class="de" id="dett"></p><p id="racc" class="ra"></p><button id="torna" hidden>Riposiziona</button></div>
+<div class="gio"><svg id="cur" height="96" role="img" aria-label="Temperatura delle ultime 24 ore"></svg><p class="m" id="cud"></p></div></section></header>
+<section class="b" id="prev" hidden><h2>Le prossime 24 ore</h2><ol id="pv"></ol><p class="m" id="pvn"></p></section>
+<section class="b"><p id="ogp" style="font-size:19px"></p>
+<div class="tre3" style="margin-top:26px"><div><h2>Che cosa raccoglie</h2><p>Le temperature e la pioggia di ogni giorno dal 1940, nel centro di Santarcangelo. Da qui vengono medie, tendenze, record e siccità. Ogni mattina si aggiunge il giorno prima.</p></div>
+<div><h2>Che clima è</h2><p id="tipo"></p></div>
+<div><h2>Come è ricostruito</h2><p>La pioggia è misurata dal 2007. La temperatura è una stima per il centro: dal 2025 viene dalle stazioni ARPAE vicine, prima da ERA5, una ricostruzione mondiale del meteo, corretta con le stazioni di allora. Le stime sono calibrate su quasi due anni di misure in centro. Più si va indietro, più cresce il margine di errore.</p></div></div></section>
+<section class="b"><h2>In media fa <span id="hd"></span> più caldo che nel 1961-1990</h2>
+<p><span id="hs"></span></p>
+<div class="cor"><canvas id="stri" role="img" aria-label="Una striscia per ogni anno dal 1940: blu gli anni più freddi del 1961-1990, giallo e rosso i più caldi"></canvas></div><div id="sty"></div>
+<div class="pd" id="pd"></div></section>
+<section class="b"><div class="ko"><div><div class="sg" id="ks"></div><h2 id="kt"></h2><p id="kp"></p><p id="kr"></p></div>
+<div class="fo"><h3>Pioggia media di luglio, trentennio per trentennio</h3><p class="m">In mm. Il clima diventa mediterraneo quando la pioggia scende sotto tutte e due le linee: quella rossa (40 mm) e quella nera (un terzo del mese più piovoso dell'inverno).</p><svg id="kg" height="290"></svg></div></div></section>
+<section class="b"><h2>Le altre pagine</h2><div class="ind"><a href="#archivio"><b>Archivio</b>Tutti i giorni dal 1940, su una mappa a colori.</a><a href="#climi"><b>Clima</b>Le medie di trent'anni, mese per mese.</a><a href="#tendenze"><b>Tendenze</b>Caldo, gelo e pioggia, anno per anno.</a><a href="#record"><b>Record</b>I primati di ogni mese e il gelo del 1985.</a><a href="#pioggia"><b>Pioggia e siccità</b>Gli anni più secchi e le settimane più piovose.</a></div></section>
+</main>
+<main data-v="archivio" hidden>
+<section class="b"><h1>Ogni giorno dal 1940</h1>
+<p><span>Ogni riga è un anno, ogni punto un giorno: toccane uno per aprirlo. Dove manca la misura c'è una stima, con il suo margine di errore.</span></p>
+<div class="r" id="mv" role="group" aria-label="Che cosa colorare"></div>
+<div class="leg"><i id="lb"></i><div id="l0"></div></div></section>
+<div id="mw"><canvas id="mappa" role="img" aria-label="Mappa di tutti i giorni dal 1940: un anno per riga, dal primo gennaio a sinistra al 31 dicembre a destra"></canvas><div id="my"></div></div><div id="mm"></div>
+<section class="b" id="giorno"><h2 id="gt">Il giorno</h2>
+<div class="r"><button id="gp" aria-label="Giorno precedente">←</button><input type="date" id="gd" aria-label="Data" min="1940-01-02"><button id="gn" aria-label="Giorno successivo">→</button><button id="ay">Un anno prima</button><button id="an">Un anno dopo</button><button id="cp">Copia i dati del giorno</button></div>
+<p class="m" id="gs"></p><p id="gq" style="margin:0 0 14px"></p><div class="g" id="gk" style="margin-bottom:26px"></div>
+<div class="scroll" style="margin-bottom:30px"><table class="stack" id="tg"></table></div>
+<div class="two"><div><h3>Temperatura media di ogni ora</h3><p class="m" id="os"></p><svg id="so" height="270"></svg></div>
+<div><h3 id="mt">Il mese</h3><p class="m">Minima e massima di ogni giorno; sotto, la pioggia. Tocca un giorno per aprirlo.</p><svg id="sm" height="270"></svg></div></div>
+<details><summary>Tabella delle 24 ore</summary><div class="scroll"><table id="to"></table></div></details></section>
+</main>
+<main data-v="climi" hidden>
+<section class="b"><h1>Ogni trentennio recente è più caldo del precedente</h1>
+<p><span>Medie di 30 anni in centro. Sotto ogni numero ci sono i valori possibili: quello vero sta lì in mezzo 9 volte su 10. Un tempo il centro era meno costruito, quindi le notti potevano essere un po' più fresche di così.</span></p>
+<div class="scroll"><table class="stack" id="tt"></table></div>
+<div class="r" style="margin-top:30px"><label for="ta">Confronta</label><select id="ta"></select><label for="tb">con</label><select id="tb"></select></div>
+<div class="two"><div><h3>Minime e massime medie, mese per mese</h3><p class="m" id="ln"></p><svg id="s1" height="280"></svg></div><div><h3>Pioggia media, mese per mese (mm)</h3><p class="m" id="lp"></p><svg id="s2" height="280"></svg></div></div></section>
+</main>
+<main data-v="tendenze" hidden>
+<section class="b"><h1>Come cambia, anno per anno</h1>
+<div class="r"><label for="me">Mostra</label><select id="me"></select></div>
+<p id="tx" style="font-size:18px"></p><svg id="sa" height="340"></svg>
+<p class="m" style="margin-top:10px">La curva è la media di 11 anni. <span id="tf2"></span></p>
+<p style="margin-top:14px"><span>Anche la media di un anno ha un margine di errore: è la linea verticale. Fra anni vicini l'errore è quasi lo stesso, quindi confrontarli è più sicuro di quanto sembri.</span></p></section>
+</main>
+<main data-v="record" hidden>
+<section class="b"><h1>I record di <span id="rm">ogni mese</span></h1>
+<div class="r" id="rb" role="group" aria-label="Mese"></div>
+<p id="rf"></p>
+<div class="scroll"><table class="stack" id="rt"></table></div>
+<p class="m" style="margin-top:12px"><span>Prima del 2025 sono stime, con il margine accanto: i record veri potevano essere un po' più estremi. Il giorno più piovoso si conta dal 1961, perché prima i dati sono troppo incerti.</span></p>
+<details><summary>Tutti i mesi a confronto</summary><div class="scroll"><table class="stack" id="ra"></table></div></details></section>
+<section class="b"><h2>Quanto possono essere estremi caldo e freddo</h2>
+<p><span>Le temperature che si raggiungono in media una volta ogni 2, 10, 50 o 100 anni. Gli ultimi due valori sono i meno sicuri.</span></p>
+<div class="two"><div><h3>Massima dell'anno</h3><table id="rx"></table></div><div><h3>Minima dell'inverno</h3><table id="rn"></table></div></div>
+<p class="m" style="margin-top:32px"><span>Anche qui gli anni passati sono stime: il valore vero era spesso un po' più estremo.</span></p><div class="two tre"><div><h3>I giorni più caldi</h3><table id="px"></table></div><div><h3>I giorni più freddi</h3><table id="pn"></table></div><div><h3>I giorni più piovosi</h3><table id="pp"></table></div></div>
+<h3 style="margin-top:36px">Il gelo del gennaio 1985</h3>
+<p><span id="gx"></span></p>
+<div class="scroll"><table id="tf"></table></div></section>
+<section class="b"><h2>Le giornate più gelide e le notti più calde</h2>
+<p><span>I giorni che non si sono mai scaldati e le notti che non si sono mai rinfrescate.</span></p>
+<div class="two"><div><h3>Le massime più basse</h3><table id="qx"></table></div><div><h3>Le minime più alte</h3><table id="qn"></table></div></div>
+<div class="two" style="margin-top:32px"><div><h3>Massima più bassa di ogni inverno</h3><svg id="sb" height="260"></svg></div><div><h3>Minima più alta di ogni anno</h3><svg id="sc" height="260"></svg></div></div>
+<p class="m" style="margin-top:10px">Le linee verticali sono il margine di errore, la curva è la media di 11 anni. Ogni inverno porta l'anno in cui finisce.</p>
+<div class="two" style="margin-top:24px"><div><h3>Quanto spesso, massime più basse</h3><table id="ox"></table></div><div><h3>Quanto spesso, minime più alte</h3><table id="on"></table></div></div></section>
+</main>
+<main data-v="pioggia" hidden>
+<section class="b"><h1>Siccità e settimane più piovose</h1>
+<p id="sx" style="font-size:18px"></p>
+<div class="r"><label for="sk">Pioggia degli ultimi</label><select id="sk"><option value="3">3 mesi</option><option value="6" selected>6 mesi</option><option value="12">12 mesi</option></select></div>
+<svg id="s3" height="250"></svg>
+<p class="m" style="margin-top:10px"><span>Il grafico confronta la pioggia con quella normale negli stessi mesi (indice SPI). Sotto −1 è siccità, sotto −2 siccità estrema, sopra +1 ha piovuto molto. Tre mesi contano per i campi, dodici per fiumi e falde. L'indice non considera il caldo, che asciuga il terreno.</span></p>
+<div class="two" style="margin-top:22px"><div><h3>Le siccità più gravi</h3><table id="sd"></table></div><div><h3>I periodi più piovosi</h3><table id="sw"></table></div></div>
+<p class="m" style="margin-top:12px"><span>In testa ci sono i periodi più lunghi e intensi. Prima del 1961 i dati sono meno sicuri. È dubbia anche la quantità di pioggia del 1978-80: le due fonti dicono che piovve molto, ma non concordano su quanto.</span></p>
+<h3 style="margin-top:34px">Più giorni di fila senza pioggia</h3><p class="m">Meno di 1 mm al giorno, dal 1961.</p><table id="sg"></table>
+<h3 style="margin-top:36px">Le settimane dell'anno, dalla meno alla più piovosa</h3>
+<div class="r"><label for="wk">Anni</label><select id="wk"></select></div>
+<p id="wx"></p><svg id="s5" height="270"></svg>
+<p class="m" style="margin-top:10px">Pioggia media in 7 giorni. Le linee verticali sono il margine di errore.</p></section>
+</main>
+<main data-v="contatti" hidden><section class="b"><h1>Contattaci</h1><p><span>Hai notato un errore, hai vecchi dati o fotografie del tempo a Santarcangelo? Scrivici.</span></p>
+<div><form id="cf" novalidate><label>La tua email<input id="ce" type="email" autocomplete="email" maxlength="120" required placeholder="nome@esempio.it"></label>
+<label>Il tuo messaggio<textarea id="cm" maxlength="300" required aria-describedby="cn"></textarea></label><p class="m" id="cn">0 caratteri su 300</p>
+<button id="ci" type="submit">Invia</button><label hidden>Lascia vuoto<input type="checkbox" id="cb" tabindex="-1"></label><p id="cs" role="status"></p></form><p id="cs2" hidden>Il modulo non è ancora attivo.</p></div></section>
+<section class="b" id="pos" hidden><h2>Messaggi ricevuti</h2><p class="m">Li vede solo chi gestisce la pagina.</p><ul id="pol"></ul></section></main>
+<footer class="b"><p>Clima di Santarcangelo di Romagna. Archivio fino al <span id="fi" style="display:inline"></span>. Sono elaborazioni non ufficiali: per le allerte valgono ARPAE e Protezione civile.</p>
+<p>Fonti: ERA5, con informazioni modificate del Copernicus Climate Change Service 2026, tramite <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0); la Commissione europea e l'ECMWF non sono responsabili dell'uso che se ne fa qui. <a href="https://dati.arpae.it/">ARPAE Emilia-Romagna</a> e <a href="https://www.meteonetwork.eu/">MeteoNetwork</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>), dati rielaborati. NOAA. Le stime sono calibrate sulla stazione di <a href="https://meteosantarcangelo.it/">meteosantarcangelo.it</a> per il centro e su una stazione amatoriale a est del paese per la periferia. Previsioni: modelli dei servizi meteorologici pubblici, tramite Open-Meteo.</p>
+<p>Il sito non usa cookie e non raccoglie dati di chi lo visita. I messaggi di "Contattaci" passano dal servizio Web3Forms, che li inoltra per email.</p></footer>
+<div id="tip" role="tooltip"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<script src="cielo.js"></script><script src="app.js"></script></body></html>

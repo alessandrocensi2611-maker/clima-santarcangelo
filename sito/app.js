@@ -282,7 +282,6 @@ function racconto(t){
  return[caldo?`Da ${f1(t,0)}° in su`:`Da ${f1(t,0)}° in giù`,qui+"\n"+anno];
 }
 const NOTA=q=>`È una stima, non una misura diretta. Ogni quarto d'ora si parte dalla temperatura di Vergiano e la si corregge con altre otto stazioni ARPAE dei dintorni, l'ora, la stagione, il vento, l'umidità e il sole.\nLe correzioni sono ricavate ${q.luogo==="centro"?"da quasi due anni di misure in centro":"dalle misure di una stazione amatoriale a est del paese, da aprile a dicembre 2026"}.\n9 volte su 10 l'errore è entro ${f1(q.err)}°. Nelle notti peggiori può superare i 2°. Anche minima e massima sono stimate.`;
-$("ast").onkeydown=e=>{if(e.key==="Escape")$("ast").blur()};
 function mostraOra(){
  if(!ora)return;ter??=termometro();const q=ora,n=(v,u)=>Number.isFinite(v)?f1(v,v%1?1:0)+u:"–",a=percepita(q),p=passato!=null?q.serie[passato]:null,t=esplora??p?.[1]??q.temp,R=esplora!=null?racconto(esplora):null;
  $("lu").hidden=!LETTE.periferia||!LETTE.centro;$("lu").replaceChildren(...Object.keys(LUOGHI).filter(k=>LETTE[k]).map(k=>{const b=nodo("button",LUOGHI[k]);b.append(nodo("b",f1(LETTE[k].temp)+"°"));b.setAttribute("aria-pressed",k===luogo);b.onclick=()=>{scelto=true;luogo=k;ora=LETTE[k];torna();$("lu").querySelector("[aria-pressed=true]").focus()};return b}));
@@ -317,10 +316,19 @@ function simbolo(k,di){const s=el("svg",{viewBox:"0 0 64 56","aria-hidden":"true
   if(k==="pioggia")s.append(g(20),g(32),g(44));if(k==="neve")s.append(f(18),f(32),f(46));if(k==="misto")s.append(g(20),f(32),g(46));if(k==="tuono")s.append(g(18),el("path",{d:"M35 35l-8 11h6l-3 10 11-14h-7l5-7z",fill:"#e2a336",stroke:"#2a2622","stroke-width":1.3,"stroke-linejoin":"round"}),g(50))}
  return s}
 function previsioni(q){if(q){if(!Array.isArray(q.ore)||PREV?.t>=q.t)return;PREV=q}
- const n=Date.now(),L=(PREV?.ore||[]).filter(o=>o&&[o.t,o.temp].every(Number.isFinite)&&PAROLE[o.tipo]&&o.t>n&&o.t<=n+27*36e5).slice(0,8);$("prev").hidden=L.length<4;if(L.length<4)return;
- $("pv").replaceChildren(...L.map((o,i)=>{const d=nodo("li"),k=o.tipo,mm=Number.isFinite(o.mm)?o.mm:0,nv=k==="neve"||k==="misto"&&o.neve>.5,g=i===0||oraIt(o.t).slice(0,2)<oraIt(L[i-1].t).slice(0,2)?dataIt(o.t)===dataIt(n)?"oggi":"domani":"";const t=nodo("h3",`${+oraIt(o.t).slice(0,2)}:00`);t.append(nodo("small",g));const s=simbolo(k,o.di);
-  d.append(t,s,nodo("b",f1(o.temp,0)+"°"),nodo("span",PAROLE[k]),nodo("span",mm>=.3?`${nv?"neve, ":""}${f1(mm,mm<10?1:0)} mm d'acqua`.replace(/^([\d,]+ mm) d'acqua/,"$1"):o.prob>=15?"forse qualche goccia":"niente pioggia"),nodo("span",`probabilità ${f1(o.prob||0,0)}%`),nodo("span",`vento ${f1(o.vento||0,0)} km/h`));return d}));
- $("pvn").textContent=`Lette ${quandoL(PREV.t)}, si aggiornano ogni 12 ore. Cielo e pioggia di ogni riquadro valgono per le tre ore che finiscono a quell'ora, la temperatura per quell'ora esatta. `;const a=nodo("a","Open-Meteo");a.href="https://open-meteo.com/";$("pvn").append(PREV.fonte?`${PREV.fonte}. Dati di `:"Previsioni di ",a,Number.isFinite(PREV.err)?`. In un anno di prove, con un giorno di anticipo, la temperatura è stata sbagliata in media di ${f1(PREV.err)}°.`:".")}
+ const n=Date.now(),oggi=dataIt(n);let u=n;while(dataIt(u)===oggi)u+=36e5;const doma=dataIt(u),giorno=o=>dataIt(o.t-1);
+ const L=(PREV?.ore||[]).filter(o=>o&&[o.t,o.temp].every(Number.isFinite)&&PAROLE[o.tipo]&&o.t>n&&(giorno(o)===oggi||giorno(o)===doma));$("prev").hidden=L.length<4;if(L.length<4)return;
+ const D=(PREV.giorni||[]).find(q=>dataIt(Date.parse(q.d+"T12:00Z"))===doma);$("dom").hidden=!D;
+ if(D){const v=(t,x)=>{const e=nodo("span",t);e.append(nodo("b",x));return e};$("dom").replaceChildren(nodo("strong","Domani, "+new Date(D.d+"T12:00Z").toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Rome"})),v("Minima",f1(D.min,0)+"°"),v("Massima",f1(D.max,0)+"°"),v("Pioggia",f1(D.prob,0)+"%"))}
+ const x=$("pv").scrollLeft;
+ $("pv").replaceChildren(...L.map(o=>{const d=nodo("li"),k=o.tipo,mm=Number.isFinite(o.mm)?o.mm:0,nv=k==="neve"||k==="misto"&&o.neve>.5,t=nodo("h3",`${+oraIt(o.t).slice(0,2)||24}:00`);t.append(nodo("small",giorno(o)===oggi?"oggi":"domani"));const s=simbolo(k,o.di);
+  d.append(t,s,nodo("b",f1(o.temp,0)+"°"),nodo("span",PAROLE[k]),nodo("span",mm>=.3?`${nv?"neve, ":""}${f1(mm,mm<10?1:0)} mm${nv?" d'acqua":""}`:o.prob>=15?"forse qualche goccia":"niente pioggia"),nodo("span",`probabilità ${f1(o.prob||0,0)}%`),nodo("span",`vento ${f1(o.vento||0,0)} km/h`));return d}));
+ $("pv").scrollLeft=x;frecce();
+ $("pvn").textContent=`Ultimo aggiornamento ${quandoL(PREV.t)}. Modelli: ${PREV.modelli||"Open-Meteo"}.`;
+ $("pvt").textContent=`Le previsioni si aggiornano ogni 12 ore. Sono la media di cinque modelli, corretta sul centro del paese: ICON-2I (Italia), ICON-EU (Germania), AROME (Francia), IFS e AIFS (centro europeo, il secondo con intelligenza artificiale). I dati arrivano da Open-Meteo.\nIn ogni riquadro la temperatura è quella dell'ora indicata, cielo e pioggia valgono per le tre ore prima.\nMinima e massima di domani considerano tutta la giornata, quindi possono andare oltre quelle dei riquadri. La pioggia di domani è la probabilità che ne cada almeno mezzo millimetro.\nIn un anno di prove, con un giorno di anticipo, l'errore medio è stato di circa ${f1(PREV.err||.9)}°.`}
+const frecce=()=>{const p=$("pv"),m=p.scrollWidth-p.clientWidth;$("pvi").disabled=p.scrollLeft<4;$("pva").disabled=p.scrollLeft>m-4};
+$("pv").onscroll=frecce;addEventListener("resize",frecce);for(const[b,v]of[["pvi",-1],["pva",1]])$(b).onclick=()=>$("pv").scrollBy({left:v*$("pv").clientWidth*.8,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+document.querySelectorAll(".as").forEach(b=>b.onkeydown=e=>{if(e.key==="Escape")b.blur()});
 setInterval(()=>{if(pagina!=="oggi"||document.hidden)return;previsioni();if(ora&&esplora==null&&passato==null&&!$("ter").matches(":active"))mostraOra()},3e5);
 
 // contatti: ognuno scrive nel proprio documento, che leggono solo lui e chi gestisce la pagina

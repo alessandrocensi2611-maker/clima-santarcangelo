@@ -85,7 +85,7 @@ def main():
     c = prova("adesso", lambda: leggi(stima, memoria / "adesso.json")) or di_prima("adesso.json", indirizzo)
     p = di_prima("previsioni.json", indirizzo) or {}
     # dopo un rifiuto si aspetta mezz'ora
-    if p.get("t", 0) < turno(ora) and ora - p.get("prova", 0) > ORE / 2:
+    if (p.get("t", 0) < turno(ora) or "giorni" not in p) and ora - p.get("prova", 0) > ORE / 2:
         p = prova("previsioni", lambda: leggi(leggi_previsioni, memoria / "previsioni.json")) or {**p, "prova": ora}
     g = prova("giorni", lambda: giorni(RADICE / "archivio/giorni.json", RADICE / "archivio/stato.json", datetime.now(archivio.ROMA))) or json.loads((RADICE / "archivio/giorni.json").read_text())
     for nome, q in (("adesso", c), ("previsioni", p), ("giorni", g)):

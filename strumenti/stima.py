@@ -15,7 +15,8 @@ STAZIONI = {(1250050, 4403456): "verg", (1254549, 4405651): "ausa", (1257354, 44
             (1240132, 4420645): "cesp", (1243751, 4406832): "sant", (1244649, 4393753): "smar", (1220682, 4408571): "rove",
             (1228611, 4390111): "nova", (1216866, 4399691): "iott", (1271139, 4392610): "morc", (1273940, 4395847): "catt",
             (1214217, 4415206): "bert", (1266972, 4387389): "salu", (1216020, 4431392): "spie"}
-VARI = {"B12101": "t", "B13003": "u", "B14198": "r", "B11002": "v", "B13011": "p"}
+VARI = {"B12101": "t", "B13003": "u", "B14198": "r", "B11002": "v", "B11001": "d", "B13011": "p"}
+ROSA = {"rurb": 2.9, "mula": 0.4}  # peso delle stazioni nella direzione del vento: con piu' di 5 km/h Rimini concorda col centro entro 45 gradi 8 volte su 10
 SCOSTA = ["t_ausa", "t_carp", "t_mula", "t_mart", "t_ricc", "t_mcol", "t_rurb", "t_cesp"]
 ALTRE = ["r_mula", "r_rurb", "v_mula", "v_rurb", "v_mart", "u_verg", "u_carp", "u_mula", "u_ricc"]
 NUOVE = ["t_smar", "t_rove", "t_nova", "t_iott", "t_morc", "t_catt", "t_bert", "t_salu", "t_spie"]  # anche in quota: di notte dicono se c'e' inversione
@@ -47,7 +48,7 @@ def estrai(righe):
                 if x is None or not v:
                     continue
                 n = v + "_" + k
-                if v in "tuv" and (tr == (254, 0, 0) or tr == (0, 0, 900) and n not in r):  # meglio il valore istantaneo
+                if v in "tuvd" and (tr == (254, 0, 0) or tr == (0, 0, 900) and n not in r):  # meglio il valore istantaneo
                     r[n] = round(x - 273.15, 2) if v == "t" else x
                 elif (v, tr) in (("r", (0, 0, 900)), ("p", (1, 0, 900))):
                     r[n] = x
@@ -277,6 +278,17 @@ def giornata(g, L, M, ritocchi=None):
     return o
 
 
+def direzione(R):
+    """Da dove viene il vento, in gradi, dalle ultime letture R (media dei vettori); None se mancano o si annullano."""
+    x = y = n = 0
+    for r in R:
+        for k, p in ROSA.items():
+            v, d = r.get("v_" + k), r.get("d_" + k)
+            if v is not None and d is not None:
+                x, y, n = x + p * v * math.sin(math.radians(d)), y + p * v * math.cos(math.radians(d)), n + p * v
+    return round(math.degrees(math.atan2(x, y))) % 360 if n and math.hypot(x, y) > 0.5 * n else None
+
+
 def finora(L, M):
     """Minima e massima della giornata in corso, L = [(secondi, stima, letture)]. Un estremo si corregge solo quando e' passato,
     cioe' se dopo la temperatura si e' mossa di almeno un grado."""
@@ -305,7 +317,7 @@ def main(uscita):
     for n, luogo in ((1, "centro"), (2, "periferia")):
         T = L[-1][n]
         fuori.append({"luogo": luogo, "stima": True, "t": t * 1000, "temp": round(T, 1), "err": M["errore"][luogo][notte], "avanti": poi[luogo],
-                      "umid": None if x["acqua"] is None else round(min(100, 100 * x["acqua"] / vapore(T))), "vento": None if x["vento"] is None else round(x["vento"], 1),
+                      "umid": None if x["acqua"] is None else round(min(100, 100 * x["acqua"] / vapore(T))), "vento": None if x["vento"] is None else round(x["vento"], 1), "dir": direzione([q[3]["r"] for q in L[-3:]]),
                       "min": round(minima if n == 1 else min(min(q[n], q[3]["grezzi"][1]) for q in oggi), 1), "max": round(massima if n == 1 else max(max(q[n], q[3]["grezzi"][1]) for q in oggi), 1),
                       "serie": [[q[0] * 1000, round(min(max(q[n], minima), massima) if n == 1 and q[0] >= oggi[0][0] else q[n], 1)] for q in L if q[0] > t - GIORNO]})
     try:
